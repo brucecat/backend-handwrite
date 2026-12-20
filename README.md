@@ -16,6 +16,8 @@
 - 每条测试都是“可运行规格”：不用问别人自己写得对不对，`mvn test` 会告诉你
 
 > **当前状态**：`mvn -q -DskipTests test-compile` 已通过（所有骨架和测试可编译）；直接执行 `mvn test` 会故意失败（`TODO` 未实现）。全部变绿即表示你的实现满足本仓库验收契约。
+>
+> **扩展实现进度**：题目 01 一致性哈希的**骨架题仍未手撕**（`ConsistentHash` 保持 TODO），但已在同包下新增 4 个**学习 Demo / 诊断工具**（见下方「扩展实现」章节），均通过 Maven 编译并实测验证。
 
 ## 题目清单
 
@@ -34,6 +36,27 @@
 | 09 | 平滑加权轮询负载均衡 | [`SmoothWeightedRoundRobin`](src/main/java/com/backend/essentials/loadbalance/SmoothWeightedRoundRobin.java) | ★★★ | [`SmoothWeightedRoundRobinTest`](src/test/java/com/backend/essentials/loadbalance/SmoothWeightedRoundRobinTest.java) | [ ] |
 
 完成一项就把状态勾成 `[x]` 并提交一次，让提交历史记录你的手撕过程。
+
+### 扩展实现（非骨架答案，独立学习 Demo）
+
+> 这些文件是专题 01 的**延伸实战**，不是 `ConsistentHash` 骨架题的参考答案；骨架题的验收测试仍需自己手撕完成。
+
+| 文件 | 作用 | 实测结论 |
+| --- | --- | --- |
+| [`ConsistentHashDemo`](src/main/java/com/backend/essentials/consistenthash/ConsistentHashDemo.java) | 图中 RPC 选择器还原：MD5 取前 4 字节 + 虚拟节点 + `tailMap` 顺时针查找 + 节点下线迁移率 | 3 节点下线 1 个，迁移约 1/3 请求 |
+| [`WeightedLoadBalancerDemo`](src/main/java/com/backend/essentials/consistenthash/WeightedLoadBalancerDemo.java) | 三方案对比：区间划分 / 加权一致性哈希 / P 控制器反馈闭环 | 100 万请求，区间划分偏差 +0.23% |
+| [`HashBiasDiagnostic`](src/main/java/com/backend/essentials/consistenthash/HashBiasDiagnostic.java) | 哈希倾斜诊断：直接算环上弧长比例，定位 FNV-1a 对相似命名的系统性偏差 | FNV-1a factor=100 偏差 1.8%，Murmur3 收敛到 ±0.2% |
+| [`ProductionWeightedBalancer`](src/main/java/com/backend/essentials/consistenthash/ProductionWeightedBalancer.java) | 生产级 30/70 加权负载均衡：Murmur3 + 不可变环 + `AtomicReference` 原子换环 + 反馈闭环 | 100 万请求 A 占比 29.9944%，偏差 −0.0056% |
+
+运行方式：
+
+```bash
+mvn -q -DskipTests test-compile
+java -cp target/classes com.backend.essentials.consistenthash.ConsistentHashDemo
+java -cp target/classes com.backend.essentials.consistenthash.WeightedLoadBalancerDemo
+java -cp target/classes com.backend.essentials.consistenthash.HashBiasDiagnostic
+java -cp target/classes com.backend.essentials.consistenthash.ProductionWeightedBalancer
+```
 
 ## 快速开始
 
