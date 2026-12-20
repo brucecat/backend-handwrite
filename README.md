@@ -15,15 +15,15 @@
 - 不依赖 Spring、Redis、Netty、Guava 等框架，只用 JDK 21 标准库 + JUnit
 - 每条测试都是“可运行规格”：不用问别人自己写得对不对，`mvn test` 会告诉你
 
-> **当前状态**：`mvn -q -DskipTests test-compile` 已通过（所有骨架和测试可编译）；直接执行 `mvn test` 会故意失败（`TODO` 未实现）。全部变绿即表示你的实现满足本仓库验收契约。
+> **当前状态**：`mvn -q -DskipTests test-compile` 已通过（所有骨架和测试可编译）；直接执行 `mvn test` 会故意失败（未实现的专题保持 `TODO`）。全部变绿即表示你的实现满足本仓库验收契约。
 >
-> **扩展实现进度**：题目 01 一致性哈希的**骨架题仍未手撕**（`ConsistentHash` 保持 TODO），但已在同包下新增 4 个**学习 Demo / 诊断工具**（见下方「扩展实现」章节），均通过 Maven 编译并实测验证。
+> **实现进度**：题目 01 一致性哈希已完成，`ConsistentHashTest` 6/6 通过；其余专题仍保持 TODO。同包下另有 4 个**学习 Demo / 诊断工具**（见下方「扩展实现」章节），均通过 Maven 编译并实测验证。
 
 ## 题目清单
 
 | 编号 | 专题 | 待手写类 / 接口 | 难度 | 验收测试 | 状态 |
 | --- | --- | --- | --- | --- | --- |
-| 01 | 一致性哈希 | [`ConsistentHash`](src/main/java/com/backend/essentials/consistenthash/ConsistentHash.java)、[`HashFunction`](src/main/java/com/backend/essentials/consistenthash/HashFunction.java) | ★★★ | [`ConsistentHashTest`](src/test/java/com/backend/essentials/consistenthash/ConsistentHashTest.java) | [ ] |
+| 01 | 一致性哈希 | [`ConsistentHash`](src/main/java/com/backend/essentials/consistenthash/ConsistentHash.java)、[`HashFunction`](src/main/java/com/backend/essentials/consistenthash/HashFunction.java) | ★★★ | [`ConsistentHashTest`](src/test/java/com/backend/essentials/consistenthash/ConsistentHashTest.java) | [x] |
 | 02-A | 限流器 · 固定窗口 | [`FixedWindowRateLimiter`](src/main/java/com/backend/essentials/ratelimit/FixedWindowRateLimiter.java)、[`RateLimiter`](src/main/java/com/backend/essentials/ratelimit/RateLimiter.java) | ★★ | [`RateLimiterTest`](src/test/java/com/backend/essentials/ratelimit/RateLimiterTest.java) | [ ] |
 | 02-B | 限流器 · 滑动窗口日志 | [`SlidingWindowRateLimiter`](src/main/java/com/backend/essentials/ratelimit/SlidingWindowRateLimiter.java) | ★★★ | 同上 | [ ] |
 | 02-C | 限流器 · 令牌桶 | [`TokenBucketRateLimiter`](src/main/java/com/backend/essentials/ratelimit/TokenBucketRateLimiter.java) | ★★★ | 同上 | [ ] |
@@ -37,9 +37,9 @@
 
 完成一项就把状态勾成 `[x]` 并提交一次，让提交历史记录你的手撕过程。
 
-### 扩展实现（非骨架答案，独立学习 Demo）
+### 扩展实现（专题 01 延伸实战）
 
-> 这些文件是专题 01 的**延伸实战**，不是 `ConsistentHash` 骨架题的参考答案；骨架题的验收测试仍需自己手撕完成。
+> 骨架题 `ConsistentHash` 的实现见同包下的 `ConsistentHash.java`（已通过验收测试）；以下文件是专题 01 的**延伸实战**，覆盖加权、哈希倾斜诊断与生产化改造。
 
 | 文件 | 作用 | 实测结论 |
 | --- | --- | --- |
