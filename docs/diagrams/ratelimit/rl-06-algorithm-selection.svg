@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 951.5" width="1280" height="951.5" role="img" aria-labelledby="doc-title doc-desc" xml:lang="zh-CN">
+<title id="doc-title">场景 06 · 限流算法怎么选：先问你要什么形状的流量</title>
+<desc id="doc-desc">SCENARIO 06  ·  RATE LIMITER：场景 06 · 限流算法怎么选：先问你要什么形状的流量。固定窗口 / 滑动日志 / 滑动计数 / 漏桶 / 令牌桶 —— 精度、突发、内存、延迟不可兼得。</desc>
+<defs>
+<marker id="arrow-rl" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1D4ED8"/></marker>
+<marker id="arrow-gray" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94A3B8"/></marker>
+<marker id="arrow-red" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#DC2626"/></marker>
+<linearGradient id="panel-top-rl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1D4ED8" stop-opacity="0.10"/><stop offset="1" stop-color="#1D4ED8" stop-opacity="0"/></linearGradient>
+</defs>
+<g font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC','Segoe UI',sans-serif">
+<rect width="1280" height="951.5" fill="#F1F5F9"/>
+<circle cx="1210" cy="40" r="150" fill="#1D4ED8" opacity="0.05"/>
+<circle cx="40" cy="921.5" r="130" fill="#94A3B8" opacity="0.045"/>
+<rect x="26" y="20" width="1228" height="911.5" rx="28" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+<text x="64.0" y="66.0" font-size="12.5" fill="#1D4ED8" font-weight="700" text-anchor="start" letter-spacing="1.8">SCENARIO 06  ·  RATE LIMITER</text>
+<rect x="1144.0" y="44" width="72.0" height="32" rx="16" fill="#1D4ED8"/>
+<text x="1180.0" y="64.7" font-size="13.5" fill="#FFFFFF" font-weight="700" text-anchor="middle">限流器</text>
+<text x="64.0" y="112.0" font-size="32" fill="#0F172A" font-weight="700" text-anchor="start">场景 06 · 限流算法怎么选：先问你要什么形状的流量</text>
+<text x="64.0" y="170.0" font-size="15" fill="#475569" font-weight="400" text-anchor="start">固定窗口 / 滑动日志 / 滑动计数 / 漏桶 / 令牌桶 —— 精度、突发、内存、延迟不可兼得。</text>
+<rect x="64" y="194" width="52" height="4" rx="2" fill="#1D4ED8"/>
+<rect x="64" y="194" width="1152" height="4" rx="2" fill="url(#panel-top-rl)"/>
+<rect x="376.0" y="214.0" width="544.0" height="88.5" rx="14.0" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.3"/>
+<rect x="379.0" y="228.0" width="5.0" height="60.5" rx="2.5" fill="#D97706"/>
+<circle cx="409.0" cy="245.0" r="13.0" fill="#D97706"/>
+<text x="409.0" y="250.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">Q1</text>
+<text x="430.0" y="251.0" font-size="18" fill="#78350F" font-weight="700" text-anchor="start">能接受固定窗口的边界突刺吗？</text>
+<text x="430.0" y="276.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">两个窗口交界处，0.2s 内可能通过 2 × limit 个请求。</text>
+<rect x="64.0" y="220.0" width="256.0" height="117.0" rx="14.0" fill="#FFF7ED" stroke="#B45309" stroke-width="1.3" opacity="1"/>
+<rect x="67.0" y="234.0" width="5.0" height="89.0" rx="2.5" fill="#B45309"/>
+<text x="84.0" y="254.0" font-size="16" fill="#0F172A" font-weight="700" text-anchor="start">固定窗口</text>
+<text x="84.0" y="278.0" font-size="12.5" fill="#475569" font-weight="400" text-anchor="start">定时重置，边界可能双倍</text>
+<rect x="84.0" y="301.0" width="84.0" height="24.0" rx="12.0" fill="#FFFFFF" stroke="#B45309" stroke-width="1"/>
+<text x="94.0" y="317.5" font-size="11.5" fill="#B45309" font-weight="700" text-anchor="start">O(1) · 最简</text>
+<line x1="374.0" y1="258.0" x2="324.0" y2="264.0" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow-gray)" stroke-linecap="round"/>
+<text x="344.0" y="246.0" font-size="11.5" fill="#64748B" font-weight="400" text-anchor="middle">能接受</text>
+<rect x="376.0" y="358.5" width="544.0" height="62.0" rx="14.0" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.3"/>
+<rect x="379.0" y="372.5" width="5.0" height="34.0" rx="2.5" fill="#D97706"/>
+<circle cx="409.0" cy="389.5" r="13.0" fill="#D97706"/>
+<text x="409.0" y="394.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">Q2</text>
+<text x="430.0" y="395.5" font-size="18" fill="#78350F" font-weight="700" text-anchor="start">任意连续窗口都必须严格 ≤ limit 吗？</text>
+<line x1="648.0" y1="302.5" x2="648.0" y2="356.5" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow-gray)" stroke-linecap="round"/>
+<rect x="674.0" y="322.5" width="68.0" height="24.0" rx="12.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+<text x="708.0" y="338.6" font-size="11.5" fill="#475569" font-weight="700" text-anchor="middle">不能接受</text>
+<rect x="170.0" y="506.5" width="430.0" height="62.0" rx="14.0" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.3"/>
+<rect x="173.0" y="520.5" width="5.0" height="34.0" rx="2.5" fill="#D97706"/>
+<circle cx="203.0" cy="537.5" r="13.0" fill="#D97706"/>
+<text x="203.0" y="542.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">Q3</text>
+<text x="224.0" y="543.5" font-size="18" fill="#78350F" font-weight="700" text-anchor="start">limit 很大、内存很紧吗？</text>
+<rect x="690.0" y="506.5" width="430.0" height="62.0" rx="14.0" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.3"/>
+<rect x="693.0" y="520.5" width="5.0" height="34.0" rx="2.5" fill="#D97706"/>
+<circle cx="723.0" cy="537.5" r="13.0" fill="#D97706"/>
+<text x="723.0" y="542.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">Q4</text>
+<text x="744.0" y="543.5" font-size="18" fill="#78350F" font-weight="700" text-anchor="start">要平滑输出、能接受排队吗？</text>
+<path d="M 648.0 420.5 L 648.0 448.5 Q 648.0 460.5 636.0 460.5 L 397.0 460.5 Q 385.0 460.5 385.0 472.5 L 385.0 504.5" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-gray)"/>
+<path d="M 648.0 420.5 L 648.0 448.5 Q 648.0 460.5 660.0 460.5 L 893.0 460.5 Q 905.0 460.5 905.0 472.5 L 905.0 504.5" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-gray)"/>
+<rect x="584.0" y="446.5" width="36.0" height="24.0" rx="12.0" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1"/>
+<text x="602.0" y="462.6" font-size="11.5" fill="#15803D" font-weight="700" text-anchor="middle">是</text>
+<rect x="676.0" y="446.5" width="36.0" height="24.0" rx="12.0" fill="#FFFFFF" stroke="#FECACA" stroke-width="1"/>
+<text x="694.0" y="462.6" font-size="11.5" fill="#DC2626" font-weight="700" text-anchor="middle">否</text>
+<rect x="64.0" y="634.5" width="248.0" height="117.0" rx="14.0" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.3" opacity="1"/>
+<rect x="67.0" y="648.5" width="5.0" height="89.0" rx="2.5" fill="#0F766E"/>
+<text x="84.0" y="668.5" font-size="16" fill="#0F172A" font-weight="700" text-anchor="start">滑动窗口计数</text>
+<text x="84.0" y="692.5" font-size="12.5" fill="#475569" font-weight="400" text-anchor="start">两格加权估算；放弃严格</text>
+<rect x="84.0" y="715.5" width="84.0" height="24.0" rx="12.0" fill="#FFFFFF" stroke="#0F766E" stroke-width="1"/>
+<text x="94.0" y="732.0" font-size="11.5" fill="#0F766E" font-weight="700" text-anchor="start">O(1) · 近似</text>
+<rect x="328.0" y="634.5" width="248.0" height="117.0" rx="14.0" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.3" opacity="1"/>
+<rect x="331.0" y="648.5" width="5.0" height="89.0" rx="2.5" fill="#1D4ED8"/>
+<text x="348.0" y="668.5" font-size="16" fill="#0F172A" font-weight="700" text-anchor="start">滑动窗口日志</text>
+<text x="348.0" y="692.5" font-size="12.5" fill="#475569" font-weight="400" text-anchor="start">每个许可留时间戳；任意窗口精确</text>
+<rect x="348.0" y="715.5" width="118.0" height="24.0" rx="12.0" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1"/>
+<text x="358.0" y="732.0" font-size="11.5" fill="#1D4ED8" font-weight="700" text-anchor="start">O(limit) · 最精确</text>
+<rect x="650.0" y="634.5" width="248.0" height="117.0" rx="14.0" fill="#FFFBEB" stroke="#B45309" stroke-width="1.3" opacity="1"/>
+<rect x="653.0" y="648.5" width="5.0" height="89.0" rx="2.5" fill="#B45309"/>
+<text x="670.0" y="668.5" font-size="16" fill="#0F172A" font-weight="700" text-anchor="start">漏桶</text>
+<text x="670.0" y="692.5" font-size="12.5" fill="#475569" font-weight="400" text-anchor="start">先排队，再按 r 恒速流出</text>
+<rect x="670.0" y="715.5" width="105.0" height="24.0" rx="12.0" fill="#FFFFFF" stroke="#B45309" stroke-width="1"/>
+<text x="680.0" y="732.0" font-size="11.5" fill="#B45309" font-weight="700" text-anchor="start">队列 · 增加延迟</text>
+<rect x="914.0" y="634.5" width="248.0" height="117.0" rx="14.0" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.3" opacity="1"/>
+<rect x="917.0" y="648.5" width="5.0" height="89.0" rx="2.5" fill="#6D28D9"/>
+<text x="934.0" y="668.5" font-size="16" fill="#0F172A" font-weight="700" text-anchor="start">令牌桶</text>
+<text x="934.0" y="692.5" font-size="12.5" fill="#475569" font-weight="400" text-anchor="start">按需补令牌；允许突发</text>
+<rect x="934.0" y="715.5" width="120.0" height="24.0" rx="12.0" fill="#FFFFFF" stroke="#6D28D9" stroke-width="1"/>
+<text x="944.0" y="732.0" font-size="11.5" fill="#6D28D9" font-weight="700" text-anchor="start">O(1) · 容量限突发</text>
+<path d="M 385.0 568.5 L 385.0 592.5 Q 385.0 604.5 373.0 604.5 L 200.0 604.5 Q 188.0 604.5 188.0 616.5 L 188.0 632.5" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-gray)"/>
+<path d="M 385.0 568.5 L 385.0 592.5 Q 385.0 604.5 397.0 604.5 L 440.0 604.5 Q 452.0 604.5 452.0 616.5 L 452.0 632.5" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-gray)"/>
+<rect x="185.0" y="576.5" width="66.0" height="22.0" rx="11.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+<text x="218.0" y="591.5" font-size="11" fill="#475569" font-weight="700" text-anchor="middle">是 → 计数</text>
+<rect x="397.0" y="576.5" width="66.0" height="22.0" rx="11.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+<text x="430.0" y="591.5" font-size="11" fill="#475569" font-weight="700" text-anchor="middle">否 → 日志</text>
+<path d="M 905.0 568.5 L 905.0 592.5 Q 905.0 604.5 893.0 604.5 L 786.0 604.5 Q 774.0 604.5 774.0 616.5 L 774.0 632.5" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-gray)"/>
+<path d="M 905.0 568.5 L 905.0 592.5 Q 905.0 604.5 917.0 604.5 L 1026.0 604.5 Q 1038.0 604.5 1038.0 616.5 L 1038.0 632.5" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-gray)"/>
+<rect x="767.0" y="576.5" width="66.0" height="22.0" rx="11.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+<text x="800.0" y="591.5" font-size="11" fill="#475569" font-weight="700" text-anchor="middle">是 → 漏桶</text>
+<rect x="973.5" y="576.5" width="77.0" height="22.0" rx="11.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+<text x="1012.0" y="591.5" font-size="11" fill="#475569" font-weight="700" text-anchor="middle">否 → 令牌桶</text>
+<rect x="64.0" y="775.5" width="1152.0" height="82.0" rx="16.0" fill="#0F172A"/>
+<text x="88.0" y="807.5" font-size="13" fill="#93C5FD" font-weight="700" text-anchor="start" letter-spacing="1">选型口诀</text>
+<text x="88.0" y="833.5" font-size="14" fill="#F8FAFC" font-weight="400" text-anchor="start">精度 vs 内存：日志最准、计数最省 ｜ 平滑 vs 突发：漏桶排队、令牌桶放行</text>
+<line x1="64" y1="893.5" x2="1216" y2="893.5" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="64.0" y="921.5" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="start">5 张原图对应：固定窗口 · 漏桶 · 滑动窗口日志 · 滑动窗口计数 · 令牌桶</text>
+<text x="1216.0" y="921.5" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="end">后端常考 · 场景手册</text>
+</g>
+</svg>

@@ -1,0 +1,64 @@
+# 限流器 · 场景手册
+
+> 你提供的图里是 5 种限流算法：固定窗口计数、漏桶、滑动窗口日志、滑动窗口计数、令牌桶。本手册逐个给出场景与流程图；仓库已有的题目不重复建页，缺的补成场景解析。
+>
+> 返回：[场景手册总览](../README.md)
+
+## 5 种算法 · 仓库对照与去重
+
+| 图里的算法 | 仓库是否已有手写类 | 本手册场景页 | 内存 | 输出/突发特征 |
+| --- | --- | --- | --- | --- |
+| 固定窗口计数 Fixed Window | ✅ [`FixedWindowRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/FixedWindowRateLimiter.java)（02-A，待手撕） | [01 固定窗口](01-fixed-window.md) | O(1) | 每窗独立计数；窗口边界可双倍突刺 |
+| 滑动窗口日志 Sliding Window Log | ✅ [`SlidingWindowRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/SlidingWindowRateLimiter.java)（02-B，待手撕） | [02 滑动日志](02-sliding-window-log.md) | O(limit) | 任意连续窗口精确；内存随 limit 涨 |
+| 滑动窗口计数 Sliding Window Counter | ❌ 暂无（场景扩展） | [03 滑动计数](03-sliding-window-counter.md) | O(1) | 两格加权估算，近似；比固定窗口平滑 |
+| 漏桶 Leaky Bucket | ❌ 暂无（场景扩展） | [04 漏桶](04-leaky-bucket.md) | O(B) 队列 | 排队后恒速流出；会增加延迟，队满拒绝 |
+| 令牌桶 Token Bucket | ✅ [`TokenBucketRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/TokenBucketRateLimiter.java)（02-C，待手撕） | [05 令牌桶](05-token-bucket.md) | O(1) | 允许容量范围内的突发，限制平均速率 |
+
+另加一页选型决策：[06 限流算法怎么选](06-algorithm-selection.md)。
+
+### 去重说明（重要）
+
+- **固定窗口、滑动窗口日志、令牌桶**已经在仓库里（`FixedWindowRateLimiter` / `SlidingWindowRateLimiter` / `TokenBucketRateLimiter`，均有 Javadoc 契约与 `RateLimiterTest` 验收测试）。本次**没有新建重复的题或实现**，只补场景页与流程图。
+- **漏桶、滑动窗口计数**此前没有，本次只补场景分析和流程图，**没有代写 Java 实现**，遵守本仓库「核心实现自己手撕」的规则。
+- 特别提醒：`SlidingWindowRateLimiter` 的类名只写「滑动窗口」，但它对应的是**滑动窗口日志**（保存时间戳）的契约，不是滑动窗口计数。别把两者混为一谈。
+- 当前除一致性哈希外的限流器实现类仍是 `TODO` 占位；在完成手撕前，`mvn test -Dtest=RateLimiterTest` 会失败，这是仓库的预期状态。
+
+## 五种算法速览（图中思想的文字版）
+
+| 算法 | 核心状态 | 放行条件 | 一句话 |
+| --- | --- | --- | --- |
+| 固定窗口计数 | 当前窗口编号 + 已用计数 | `used + permits ≤ limit` | 时间轴切成固定长度的窗口，每窗单独计数 |
+| 滑动窗口日志 | 每个许可的时间戳队列 | 淘汰过期后 `size + permits ≤ limit` | 先清理、再加入、再比较日志长度 |
+| 滑动窗口计数 | 上一窗计数 + 当前窗计数 | 估算 `cur + prev × 重叠比例` ≤ limit | 用两格计数器近似连续窗口 |
+| 漏桶 | FIFO 队列 + 漏出节拍 | 队列未满则入队；按 r 恒速流出 | 请求排队，平滑输出 |
+| 令牌桶 | `tokens` + `last` 时间 | 按经过时间补令牌，够用则扣 | 按需计算，无需循环 |
+
+## 共同契约（来自 [`RateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/RateLimiter.java) 与三个 Javadoc）
+
+- `permits <= 0` 抛 `IllegalArgumentException`；构造参数非法（`limit < 1`、`windowMillis < 1`、`capacity < 1`、`refillIntervalMillis < 1`）抛 `IllegalArgumentException`；时钟为 `null` 抛 `NullPointerException`。
+- **多许可原子性**：一次申请多个许可，要么全部成功并扣减/记录，要么失败且不扣减、不部分消耗。
+- **线程安全**：所有实现必须线程安全。
+- **可注入时钟**：`LongSupplier clockMillis` 用于确定性测试；滑动窗口日志、令牌桶契约明确要求时钟非递减，检测到回拨抛 `IllegalStateException`。
+- 固定窗口不要求检测回拨（只按 `floorDiv(now, windowMillis)` 切窗）；滑动窗口日志与令牌桶需要。
+
+## 对应验收测试
+
+[`RateLimiterTest`](../../../src/test/java/com/backend/essentials/ratelimit/RateLimiterTest.java) 覆盖了：
+
+- 固定窗口：epoch 边界重置、多许可不部分消耗、20 线程 × 20 次并发恰好放行 100 个。
+- 滑动窗口日志：`(now-window, now]` 左开右闭；`t = now - window` 的许可过期；时钟回拨；并发恰好 100。
+- 令牌桶：初始满桶、逐渐补充、`250ms` 时余下的 `50ms` 保留到 `300ms`、长期空闲封顶、时钟回拨、并发恰好 100。
+- 参数校验：0 / 负数 / null 时钟、`tryAcquire(0)` / `tryAcquire(-1)`。
+
+## 推荐阅读顺序
+
+先看 [01 固定窗口](01-fixed-window.md) 理解「窗口」的切法与边界问题，再看 [02 滑动窗口日志](02-sliding-window-log.md) 的精确解与内存代价，接着 [03 滑动窗口计数](03-sliding-window-counter.md) 如何用 O(1) 换近似；然后看 [04 漏桶](04-leaky-bucket.md) 与 [05 令牌桶](05-token-bucket.md) 的「整形 vs 放行突发」差异，最后用 [06 选型](06-algorithm-selection.md) 串起来。
+
+## 运行
+
+```powershell
+cd 后端常考
+mvn test -Dtest=RateLimiterTest
+```
+
+> 代码未实现前会按 `TODO` 失败；不要为了变绿删测试或改契约。

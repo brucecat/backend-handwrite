@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 931.5" width="1280" height="931.5" role="img" aria-labelledby="doc-title doc-desc" xml:lang="zh-CN">
+<title id="doc-title">场景 01 · 固定窗口计数：简单，但卡在窗口边界</title>
+<desc id="doc-desc">SCENARIO 01  ·  RATE LIMITER：场景 01 · 固定窗口计数：简单，但卡在窗口边界。时间轴按固定长度切窗，每窗独立计数；当前窗口用到上限就拒绝。实现最简、内存 O(1)。</desc>
+<defs>
+<marker id="arrow-rl" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1D4ED8"/></marker>
+<marker id="arrow-gray" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94A3B8"/></marker>
+<marker id="arrow-red" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#DC2626"/></marker>
+<linearGradient id="panel-top-rl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1D4ED8" stop-opacity="0.10"/><stop offset="1" stop-color="#1D4ED8" stop-opacity="0"/></linearGradient>
+</defs>
+<g font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC','Segoe UI',sans-serif">
+<rect width="1280" height="931.5" fill="#F1F5F9"/>
+<circle cx="1210" cy="40" r="150" fill="#1D4ED8" opacity="0.05"/>
+<circle cx="40" cy="901.5" r="130" fill="#94A3B8" opacity="0.045"/>
+<rect x="26" y="20" width="1228" height="891.5" rx="28" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+<text x="64.0" y="66.0" font-size="12.5" fill="#1D4ED8" font-weight="700" text-anchor="start" letter-spacing="1.8">SCENARIO 01  ·  RATE LIMITER</text>
+<rect x="1144.0" y="44" width="72.0" height="32" rx="16" fill="#1D4ED8"/>
+<text x="1180.0" y="64.7" font-size="13.5" fill="#FFFFFF" font-weight="700" text-anchor="middle">限流器</text>
+<text x="64.0" y="112.0" font-size="32" fill="#0F172A" font-weight="700" text-anchor="start">场景 01 · 固定窗口计数：简单，但卡在窗口边界</text>
+<text x="64.0" y="170.0" font-size="15" fill="#475569" font-weight="400" text-anchor="start">时间轴按固定长度切窗，每窗独立计数；当前窗口用到上限就拒绝。实现最简、内存 O(1)。</text>
+<rect x="64" y="194" width="52" height="4" rx="2" fill="#1D4ED8"/>
+<rect x="64" y="194" width="1152" height="4" rx="2" fill="url(#panel-top-rl)"/>
+<rect x="64.0" y="214.0" width="664.0" height="88.5" rx="14.0" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.3"/>
+<rect x="67.0" y="228.0" width="5.0" height="60.5" rx="2.5" fill="#1D4ED8"/>
+<circle cx="97.0" cy="245.0" r="13.0" fill="#1D4ED8"/>
+<text x="97.0" y="250.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+<text x="118.0" y="251.0" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">请求到达，读取 now</text>
+<text x="118.0" y="276.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">now 来自可注入的 LongSupplier 时钟，便于确定性测试。</text>
+<line x1="396.0" y1="302.5" x2="396.0" y2="334.5" stroke="#1D4ED8" stroke-width="2.4" marker-end="url(#arrow-rl)" stroke-linecap="round"/>
+<rect x="64.0" y="336.5" width="664.0" height="88.5" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.3"/>
+<rect x="67.0" y="350.5" width="5.0" height="60.5" rx="2.5" fill="#1D4ED8"/>
+<circle cx="97.0" cy="367.5" r="13.0" fill="#1D4ED8"/>
+<text x="97.0" y="372.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
+<text x="118.0" y="373.5" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">算出当前窗口编号</text>
+<text x="118.0" y="398.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">windowIndex = Math.floorDiv(now, windowMillis)：按时间轴整除切窗。</text>
+<line x1="396.0" y1="425.0" x2="396.0" y2="457.0" stroke="#1D4ED8" stroke-width="2.4" marker-end="url(#arrow-rl)" stroke-linecap="round"/>
+<rect x="64.0" y="459.0" width="664.0" height="111.0" rx="14.0" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.3"/>
+<rect x="67.0" y="473.0" width="5.0" height="83.0" rx="2.5" fill="#D97706"/>
+<circle cx="97.0" cy="490.0" r="13.0" fill="#D97706"/>
+<text x="97.0" y="495.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
+<text x="118.0" y="496.0" font-size="18" fill="#78350F" font-weight="700" text-anchor="start">换窗了吗？</text>
+<text x="118.0" y="521.0" font-size="14.5" fill="#15803D" font-weight="700" text-anchor="start">是</text>
+<text x="139.0" y="521.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">新窗口：used = 0，记录 windowIndex。</text>
+<text x="118.0" y="543.5" font-size="14.5" fill="#DC2626" font-weight="700" text-anchor="start">否</text>
+<text x="139.0" y="543.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">沿用当前窗口的 used。</text>
+<line x1="396.0" y1="570.0" x2="396.0" y2="602.0" stroke="#1D4ED8" stroke-width="2.4" marker-end="url(#arrow-rl)" stroke-linecap="round"/>
+<rect x="64.0" y="604.0" width="664.0" height="111.0" rx="14.0" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.3"/>
+<rect x="67.0" y="618.0" width="5.0" height="83.0" rx="2.5" fill="#D97706"/>
+<circle cx="97.0" cy="635.0" r="13.0" fill="#D97706"/>
+<text x="97.0" y="640.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">4</text>
+<text x="118.0" y="641.0" font-size="18" fill="#78350F" font-weight="700" text-anchor="start">used + permits ≤ limit？</text>
+<text x="118.0" y="666.0" font-size="14.5" fill="#15803D" font-weight="700" text-anchor="start">是</text>
+<text x="139.0" y="666.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">used += permits → 放行。</text>
+<text x="118.0" y="688.5" font-size="14.5" fill="#DC2626" font-weight="700" text-anchor="start">否</text>
+<text x="139.0" y="688.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">拒绝（429）；失败不扣任何额度，不允许部分消耗。</text>
+<line x1="396.0" y1="715.0" x2="396.0" y2="747.0" stroke="#1D4ED8" stroke-width="2.4" marker-end="url(#arrow-rl)" stroke-linecap="round"/>
+<rect x="64.0" y="749.0" width="664.0" height="88.5" rx="14.0" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1.3"/>
+<rect x="67.0" y="763.0" width="5.0" height="60.5" rx="2.5" fill="#16A34A"/>
+<circle cx="97.0" cy="780.0" r="13.0" fill="#16A34A"/>
+<text x="97.0" y="785.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">5</text>
+<text x="118.0" y="786.0" font-size="18" fill="#14532D" font-weight="700" text-anchor="start">返回结果</text>
+<text x="118.0" y="811.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">全程互斥：多许可要么一次全成，要么一次全不成。</text>
+<rect x="756.0" y="214.0" width="460.0" height="623.5" rx="20.0" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.3"/>
+<text x="778.0" y="250.0" font-size="15.5" fill="#1E3A8A" font-weight="700" text-anchor="start">一眼看懂</text>
+<text x="778.0" y="273.0" font-size="12.5" fill="#64748B" font-weight="400" text-anchor="start">window = 1s，limit = 3：每个窗口独立计数</text>
+<rect x="778.0" y="333.0" width="122.0" height="88.0" rx="14.0" fill="#FFF7ED" stroke="#FDE68A" stroke-width="1.3"/>
+<circle cx="811.0" cy="364.0" r="6.5" fill="#B45309"/>
+<circle cx="838.0" cy="364.0" r="6.5" fill="#B45309"/>
+<circle cx="865.0" cy="364.0" r="6.5" fill="#B45309"/>
+<text x="839.0" y="403.0" font-size="12.5" fill="#475569" font-weight="400" text-anchor="middle" font-family="'Cascadia Mono','Consolas','Courier New',monospace">count = 3</text>
+<rect x="910.0" y="333.0" width="122.0" height="88.0" rx="14.0" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1.3"/>
+<circle cx="943.0" cy="364.0" r="6.5" fill="#0F766E"/>
+<circle cx="970.0" cy="364.0" r="6.5" fill="#0F766E"/>
+<circle cx="997.0" cy="364.0" r="6.5" fill="#0F766E"/>
+<text x="971.0" y="403.0" font-size="12.5" fill="#475569" font-weight="400" text-anchor="middle" font-family="'Cascadia Mono','Consolas','Courier New',monospace">count = 3</text>
+<rect x="1042.0" y="333.0" width="122.0" height="88.0" rx="14.0" fill="#FDF2F8" stroke="#FBCFE8" stroke-width="1.3"/>
+<circle cx="1075.0" cy="364.0" r="6.5" fill="#BE185D"/>
+<circle cx="1102.0" cy="364.0" r="6.5" fill="#BE185D"/>
+<circle cx="1129.0" cy="364.0" r="6.5" fill="#BE185D"/>
+<text x="1103.0" y="403.0" font-size="12.5" fill="#475569" font-weight="400" text-anchor="middle" font-family="'Cascadia Mono','Consolas','Courier New',monospace">count = 3</text>
+<line x1="778.0" y1="433.0" x2="1164.0" y2="433.0" stroke="#64748B" stroke-width="2"/>
+<text x="786.0" y="457.0" font-size="12.5" fill="#64748B" font-weight="400" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">0s</text>
+<text x="918.0" y="457.0" font-size="12.5" fill="#64748B" font-weight="400" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">1s</text>
+<text x="1050.0" y="457.0" font-size="12.5" fill="#64748B" font-weight="400" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">2s</text>
+<text x="778.0" y="487.0" font-size="12.5" fill="#475569" font-weight="400" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">count: 0 → 1 → 2 → 3 ｜ 第 4 个 → 429</text>
+<rect x="778.0" y="509.0" width="416.0" height="104.0" rx="12.0" fill="#FFF7ED" stroke="#FDE68A" stroke-width="1.2"/>
+<text x="792.0" y="535.0" font-size="12.5" fill="#92400E" font-weight="700" text-anchor="start">边界突刺（固定窗口的代价）</text>
+<text x="792.0" y="559.0" font-size="12.5" fill="#475569" font-weight="400" text-anchor="start">0.9s 在窗口 0 放行 3 个；1.1s 进入新窗口又放行 3 个 → 0.2 秒内</text>
+<text x="792.0" y="578.0" font-size="12.5" fill="#475569" font-weight="400" text-anchor="start">通过 6 个，限流被击穿。</text>
+<text x="778.0" y="643.0" font-size="12.5" fill="#0F172A" font-weight="700" text-anchor="start">契约例子（limit=2, window=1000）</text>
+<text x="778.0" y="669.0" font-size="12.5" fill="#475569" font-weight="400" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">now=1000 放 2 个 → now=1999 拒绝</text>
+<text x="778.0" y="693.0" font-size="12.5" fill="#475569" font-weight="400" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">now=2000 换窗：又能放 2 个</text>
+<line x1="64" y1="873.5" x2="1216" y2="873.5" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="64.0" y="901.5" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="start">对应实现：ratelimit/FixedWindowRateLimiter.java（骨架待手撕）· 验收：RateLimiterTest</text>
+<text x="1216.0" y="901.5" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="end">后端常考 · 场景手册</text>
+</g>
+</svg>

@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 909.0" width="1280" height="909.0" role="img" aria-labelledby="doc-title doc-desc" xml:lang="zh-CN">
+<title id="doc-title">场景 02 · 下线一个节点，只迁移它负责的那一段环</title>
+<desc id="doc-desc">SCENARIO 02  ·  CONSISTENT HASH：场景 02 · 下线一个节点，只迁移它负责的那一段环。3 个节点各 100 个虚拟节点、10000 个请求。C 下线后，只有原本落在 C 弧段上的 key 顺时针改投下一个节点。</desc>
+<defs>
+<marker id="arrow-ch" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0F766E"/></marker>
+<marker id="arrow-gray" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94A3B8"/></marker>
+<marker id="arrow-red" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#DC2626"/></marker>
+<linearGradient id="panel-top-ch" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0F766E" stop-opacity="0.10"/><stop offset="1" stop-color="#0F766E" stop-opacity="0"/></linearGradient>
+</defs>
+<g font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC','Segoe UI',sans-serif">
+<rect width="1280" height="909.0" fill="#F1F5F9"/>
+<circle cx="1210" cy="40" r="150" fill="#0F766E" opacity="0.05"/>
+<circle cx="40" cy="879.0" r="130" fill="#94A3B8" opacity="0.045"/>
+<rect x="26" y="20" width="1228" height="869.0" rx="28" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+<text x="64.0" y="66.0" font-size="12.5" fill="#0F766E" font-weight="700" text-anchor="start" letter-spacing="1.8">SCENARIO 02  ·  CONSISTENT HASH</text>
+<rect x="1116.0" y="44" width="100.0" height="32" rx="16" fill="#0F766E"/>
+<text x="1166.0" y="64.7" font-size="13.5" fill="#FFFFFF" font-weight="700" text-anchor="middle">一致性哈希</text>
+<text x="64.0" y="112.0" font-size="32" fill="#0F172A" font-weight="700" text-anchor="start">场景 02 · 下线一个节点，只迁移它负责的那一段环</text>
+<text x="64.0" y="170.0" font-size="15" fill="#475569" font-weight="400" text-anchor="start">3 个节点各 100 个虚拟节点、10000 个请求。C 下线后，只有原本落在 C 弧段上的 key 顺时针改投下一个节点。</text>
+<rect x="64" y="194" width="52" height="4" rx="2" fill="#0F766E"/>
+<rect x="64" y="194" width="1152" height="4" rx="2" fill="url(#panel-top-ch)"/>
+<rect x="64.0" y="214.0" width="664.0" height="88.5" rx="14.0" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1.3"/>
+<rect x="67.0" y="228.0" width="5.0" height="60.5" rx="2.5" fill="#0F766E"/>
+<circle cx="97.0" cy="245.0" r="13.0" fill="#0F766E"/>
+<text x="97.0" y="250.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+<text x="118.0" y="251.0" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">3 个节点建环</text>
+<text x="118.0" y="276.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">A、B、C 各 100 个虚拟节点：共 300 个点撒在 MD5 哈希环上。</text>
+<line x1="396.0" y1="302.5" x2="396.0" y2="334.5" stroke="#0F766E" stroke-width="2.4" marker-end="url(#arrow-ch)" stroke-linecap="round"/>
+<rect x="64.0" y="336.5" width="664.0" height="88.5" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.3"/>
+<rect x="67.0" y="350.5" width="5.0" height="60.5" rx="2.5" fill="#0F766E"/>
+<circle cx="97.0" cy="367.5" r="13.0" fill="#0F766E"/>
+<text x="97.0" y="372.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
+<text x="118.0" y="373.5" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">记录下线前的路由</text>
+<text x="118.0" y="398.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">10000 个请求（request-0 ~ request-9999）逐一 locate，存入 beforeRoute。</text>
+<line x1="396.0" y1="425.0" x2="396.0" y2="457.0" stroke="#0F766E" stroke-width="2.4" marker-end="url(#arrow-ch)" stroke-linecap="round"/>
+<rect x="64.0" y="459.0" width="664.0" height="88.5" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.3"/>
+<rect x="67.0" y="473.0" width="5.0" height="60.5" rx="2.5" fill="#0F766E"/>
+<circle cx="97.0" cy="490.0" r="13.0" fill="#0F766E"/>
+<text x="97.0" y="495.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
+<text x="118.0" y="496.0" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">C 下线：删掉它的全部虚拟副本</text>
+<text x="118.0" y="521.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">removeNode(C) 按同一套 hash(C-0 ~ C-99) 精确删除 100 个虚拟节点。</text>
+<line x1="396.0" y1="547.5" x2="396.0" y2="579.5" stroke="#0F766E" stroke-width="2.4" marker-end="url(#arrow-ch)" stroke-linecap="round"/>
+<rect x="64.0" y="581.5" width="664.0" height="111.0" rx="14.0" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.3"/>
+<rect x="67.0" y="595.5" width="5.0" height="83.0" rx="2.5" fill="#D97706"/>
+<circle cx="97.0" cy="612.5" r="13.0" fill="#D97706"/>
+<text x="97.0" y="617.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">4</text>
+<text x="118.0" y="618.5" font-size="18" fill="#78350F" font-weight="700" text-anchor="start">哪些 key 会改投？</text>
+<text x="118.0" y="643.5" font-size="14.5" fill="#15803D" font-weight="700" text-anchor="start">是</text>
+<text x="139.0" y="643.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">落在 C 弧段里的 key → 顺时针找下一个虚拟节点，交给 A 或 B。</text>
+<text x="118.0" y="666.0" font-size="14.5" fill="#DC2626" font-weight="700" text-anchor="start">否</text>
+<text x="139.0" y="666.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">原本就归 A / B 的 key → 第一个 ≥ 它的节点没变，路由不动。</text>
+<line x1="396.0" y1="692.5" x2="396.0" y2="724.5" stroke="#0F766E" stroke-width="2.4" marker-end="url(#arrow-ch)" stroke-linecap="round"/>
+<rect x="64.0" y="726.5" width="664.0" height="88.5" rx="14.0" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1.3"/>
+<rect x="67.0" y="740.5" width="5.0" height="60.5" rx="2.5" fill="#16A34A"/>
+<circle cx="97.0" cy="757.5" r="13.0" fill="#16A34A"/>
+<text x="97.0" y="762.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">5</text>
+<text x="118.0" y="763.5" font-size="18" fill="#14532D" font-weight="700" text-anchor="start">迁移只发生在 C 的弧段上</text>
+<text x="118.0" y="788.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">实测：A 3117 / B 3525 / C 3358 → A 4617 / B 5383；迁移 3358 个，约占 33.6%。</text>
+<rect x="756.0" y="214.0" width="460.0" height="601.0" rx="20.0" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1.3"/>
+<text x="778.0" y="250.0" font-size="15.5" fill="#134E4A" font-weight="700" text-anchor="start">一眼看懂</text>
+<text x="778.0" y="273.0" font-size="12.5" fill="#64748B" font-weight="400" text-anchor="start">示意环（每节点 4 个虚拟节点）：弧段颜色 = 归属节点</text>
+<circle cx="783.0" cy="313.0" r="5.0" fill="#0F766E" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="795.0" y="317.0" font-size="12" fill="#475569" font-weight="700" text-anchor="start">节点 A</text>
+<circle cx="851.0" cy="313.0" r="5.0" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="863.0" y="317.0" font-size="12" fill="#475569" font-weight="700" text-anchor="start">节点 B</text>
+<circle cx="918.0" cy="313.0" r="5.0" fill="#D97706" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="930.0" y="317.0" font-size="12" fill="#475569" font-weight="700" text-anchor="start">节点 C</text>
+<text x="886.0" y="389.0" font-size="12.5" fill="#64748B" font-weight="700" text-anchor="middle">下线前</text>
+<text x="1086.0" y="389.0" font-size="12.5" fill="#64748B" font-weight="700" text-anchor="middle">下线后（C 已摘除）</text>
+<circle cx="886.0" cy="471.0" r="66.0" fill="none" stroke="#E8EDF3" stroke-width="14"/>
+<path d="M 886.0 405.0 A 66.0 66.0 0 0 1 919.0 413.8" fill="none" stroke="#0F766E" stroke-width="10" stroke-linecap="round" opacity="0.42"/>
+<path d="M 919.0 413.8 A 66.0 66.0 0 0 1 943.2 438.0" fill="none" stroke="#2563EB" stroke-width="10" stroke-linecap="round" opacity="0.42"/>
+<path d="M 943.2 438.0 A 66.0 66.0 0 0 1 952.0 471.0" fill="none" stroke="#D97706" stroke-width="10" stroke-linecap="round" opacity="0.42"/>
+<path d="M 952.0 471.0 A 66.0 66.0 0 0 1 943.2 504.0" fill="none" stroke="#2563EB" stroke-width="10" stroke-linecap="round" opacity="0.42"/>
+<path d="M 943.2 504.0 A 66.0 66.0 0 0 1 919.0 528.2" fill="none" stroke="#0F766E" stroke-width="10" stroke-linecap="round" opacity="0.42"/>
+<path d="M 919.0 528.2 A 66.0 66.0 0 0 1 886.0 537.0" fill="none" stroke="#D97706" stroke-width="10" stroke-linecap="round" opacity="0.42"/>
+<path d="M 886.0 537.0 A 66.0 66.0 0 0 1 853.0 528.2" fill="none" stroke="#0F766E" stroke-width="10" stroke-linecap="round" opacity="0.42"/>
+<path d="M 853.0 528.2 A 66.0 66.0 0 0 1 828.8 504.0" fill="none" stroke="#2563EB" stroke-width="10" stroke-linecap="round" opacity="0.42"/>
+<path d="M 828.8 504.0 A 66.0 66.0 0 0 1 820.0 471.0" fill="none" stroke="#D97706" stroke-width="10" stroke-linecap="round" opacity="0.42"/>
+<path d="M 820.0 471.0 A 66.0 66.0 0 0 1 828.8 438.0" fill="none" stroke="#2563EB" stroke-width="10" stroke-linecap="round" opacity="0.42"/>
+<path d="M 828.8 438.0 A 66.0 66.0 0 0 1 853.0 413.8" fill="none" stroke="#0F766E" stroke-width="10" stroke-linecap="round" opacity="0.42"/>
+<path d="M 853.0 413.8 A 66.0 66.0 0 0 1 886.0 405.0" fill="none" stroke="#D97706" stroke-width="10" stroke-linecap="round" opacity="0.42"/>
+<circle cx="886.0" cy="405.0" r="5.4" fill="#0F766E" stroke="#FFFFFF" stroke-width="2.4"/>
+<circle cx="919.0" cy="413.8" r="5.4" fill="#2563EB" stroke="#FFFFFF" stroke-width="2.4"/>
+<circle cx="943.2" cy="438.0" r="5.4" fill="#D97706" stroke="#FFFFFF" stroke-width="2.4"/>
+<circle cx="952.0" cy="471.0" r="5.4" fill="#2563EB" stroke="#FFFFFF" stroke-width="2.4"/>
+<circle cx="943.2" cy="504.0" r="5.4" fill="#0F766E" stroke="#FFFFFF" stroke-width="2.4"/>
+<circle cx="919.0" cy="528.2" r="5.4" fill="#D97706" stroke="#FFFFFF" stroke-width="2.4"/>
+<circle cx="886.0" cy="537.0" r="5.4" fill="#0F766E" stroke="#FFFFFF" stroke-width="2.4"/>
+<circle cx="853.0" cy="528.2" r="5.4" fill="#2563EB" stroke="#FFFFFF" stroke-width="2.4"/>
+<circle cx="828.8" cy="504.0" r="5.4" fill="#D97706" stroke="#FFFFFF" stroke-width="2.4"/>
+<circle cx="820.0" cy="471.0" r="5.4" fill="#2563EB" stroke="#FFFFFF" stroke-width="2.4"/>
+<circle cx="828.8" cy="438.0" r="5.4" fill="#0F766E" stroke="#FFFFFF" stroke-width="2.4"/>
+<circle cx="853.0" cy="413.8" r="5.4" fill="#D97706" stroke="#FFFFFF" stroke-width="2.4"/>
+<circle cx="1086.0" cy="471.0" r="66.0" fill="none" stroke="#E8EDF3" stroke-width="14"/>
+<path d="M 1086.0 405.0 A 66.0 66.0 0 0 1 1119.0 413.8" fill="none" stroke="#0F766E" stroke-width="10" stroke-linecap="round" opacity="0.42"/>
+<path d="M 1119.0 413.8 A 66.0 66.0 0 0 1 1152.0 471.0" fill="none" stroke="#2563EB" stroke-width="10" stroke-linecap="round" opacity="0.42"/>
+<path d="M 1152.0 471.0 A 66.0 66.0 0 0 1 1143.2 504.0" fill="none" stroke="#2563EB" stroke-width="10" stroke-linecap="round" opacity="0.42"/>
+<path d="M 1143.2 504.0 A 66.0 66.0 0 0 1 1086.0 537.0" fill="none" stroke="#0F766E" stroke-width="10" stroke-linecap="round" opacity="0.42"/>
+<path d="M 1086.0 537.0 A 66.0 66.0 0 0 1 1053.0 528.2" fill="none" stroke="#0F766E" stroke-width="10" stroke-linecap="round" opacity="0.42"/>
+<path d="M 1053.0 528.2 A 66.0 66.0 0 0 1 1020.0 471.0" fill="none" stroke="#2563EB" stroke-width="10" stroke-linecap="round" opacity="0.42"/>
+<path d="M 1020.0 471.0 A 66.0 66.0 0 0 1 1028.8 438.0" fill="none" stroke="#2563EB" stroke-width="10" stroke-linecap="round" opacity="0.42"/>
+<path d="M 1028.8 438.0 A 66.0 66.0 0 0 1 1086.0 405.0" fill="none" stroke="#0F766E" stroke-width="10" stroke-linecap="round" opacity="0.42"/>
+<circle cx="1143.2" cy="438.0" r="4.4" fill="#FFFFFF" stroke="#D97706" stroke-width="2" stroke-dasharray="3 3"/>
+<circle cx="1119.0" cy="528.2" r="4.4" fill="#FFFFFF" stroke="#D97706" stroke-width="2" stroke-dasharray="3 3"/>
+<circle cx="1028.8" cy="504.0" r="4.4" fill="#FFFFFF" stroke="#D97706" stroke-width="2" stroke-dasharray="3 3"/>
+<circle cx="1053.0" cy="413.8" r="4.4" fill="#FFFFFF" stroke="#D97706" stroke-width="2" stroke-dasharray="3 3"/>
+<circle cx="1086.0" cy="405.0" r="5.4" fill="#0F766E" stroke="#FFFFFF" stroke-width="2.4"/>
+<circle cx="1119.0" cy="413.8" r="5.4" fill="#2563EB" stroke="#FFFFFF" stroke-width="2.4"/>
+<circle cx="1152.0" cy="471.0" r="5.4" fill="#2563EB" stroke="#FFFFFF" stroke-width="2.4"/>
+<circle cx="1143.2" cy="504.0" r="5.4" fill="#0F766E" stroke="#FFFFFF" stroke-width="2.4"/>
+<circle cx="1086.0" cy="537.0" r="5.4" fill="#0F766E" stroke="#FFFFFF" stroke-width="2.4"/>
+<circle cx="1053.0" cy="528.2" r="5.4" fill="#2563EB" stroke="#FFFFFF" stroke-width="2.4"/>
+<circle cx="1020.0" cy="471.0" r="5.4" fill="#2563EB" stroke="#FFFFFF" stroke-width="2.4"/>
+<circle cx="1028.8" cy="438.0" r="5.4" fill="#0F766E" stroke="#FFFFFF" stroke-width="2.4"/>
+<text x="886.0" y="561.0" font-size="11.5" fill="#64748B" font-weight="400" text-anchor="middle">C 占 4 段弧（1/3）</text>
+<text x="1086.0" y="561.0" font-size="11.5" fill="#64748B" font-weight="400" text-anchor="middle">虚线 = 消失的 C 虚拟节点</text>
+<text x="778.0" y="597.0" font-size="13" fill="#0F172A" font-weight="700" text-anchor="start">Demo 实测（10000 请求）</text>
+<text x="778.0" y="624.0" font-size="12.5" fill="#475569" font-weight="400" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">下线前  A 3117  ·  B 3525  ·  C 3358</text>
+<text x="778.0" y="648.0" font-size="12.5" fill="#475569" font-weight="400" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">下线后  A 4617  ·  B 5383</text>
+<rect x="778.0" y="663.0" width="250.0" height="32.0" rx="16.0" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1"/>
+<text x="903.0" y="683.5" font-size="12.5" fill="#92400E" font-weight="700" text-anchor="middle">迁移 3358 / 10000 = 33.58% ≈ 1/3</text>
+<rect x="778.0" y="711.0" width="416.0" height="84.0" rx="12.0" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.2"/>
+<text x="792.0" y="737.0" font-size="12.5" fill="#92400E" font-weight="700" text-anchor="start">对比取模</text>
+<text x="792.0" y="760.0" font-size="12.5" fill="#475569" font-weight="400" text-anchor="start">hash % N 在节点数变化时几乎全部 key 要重排；一致性哈希只搬</text>
+<text x="792.0" y="779.0" font-size="12.5" fill="#475569" font-weight="400" text-anchor="start">走相邻弧段。</text>
+<line x1="64" y1="851.0" x2="1216" y2="851.0" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="64.0" y="879.0" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="start">对应实现：consistenthash/ConsistentHashDemo.java（main）· 数据来自本次实跑</text>
+<text x="1216.0" y="879.0" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="end">后端常考 · 场景手册</text>
+</g>
+</svg>

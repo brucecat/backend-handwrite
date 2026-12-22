@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 918" width="1280" height="918" role="img" aria-labelledby="doc-title doc-desc" xml:lang="zh-CN">
+<title id="doc-title">场景 02 · 滑动窗口日志：每个许可留一个时间戳</title>
+<desc id="doc-desc">SCENARIO 02  ·  RATE LIMITER：场景 02 · 滑动窗口日志：每个许可留一个时间戳。先清理、再加入、再比较日志长度。窗口是左开右闭 (now − window, now]，任意连续窗口都精确限制。</desc>
+<defs>
+<marker id="arrow-rl" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1D4ED8"/></marker>
+<marker id="arrow-gray" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94A3B8"/></marker>
+<marker id="arrow-red" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#DC2626"/></marker>
+<linearGradient id="panel-top-rl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1D4ED8" stop-opacity="0.10"/><stop offset="1" stop-color="#1D4ED8" stop-opacity="0"/></linearGradient>
+</defs>
+<g font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC','Segoe UI',sans-serif">
+<rect width="1280" height="918" fill="#F1F5F9"/>
+<circle cx="1210" cy="40" r="150" fill="#1D4ED8" opacity="0.05"/>
+<circle cx="40" cy="888" r="130" fill="#94A3B8" opacity="0.045"/>
+<rect x="26" y="20" width="1228" height="878" rx="28" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+<text x="64.0" y="66.0" font-size="12.5" fill="#1D4ED8" font-weight="700" text-anchor="start" letter-spacing="1.8">SCENARIO 02  ·  RATE LIMITER</text>
+<rect x="1144.0" y="44" width="72.0" height="32" rx="16" fill="#1D4ED8"/>
+<text x="1180.0" y="64.7" font-size="13.5" fill="#FFFFFF" font-weight="700" text-anchor="middle">限流器</text>
+<text x="64.0" y="112.0" font-size="32" fill="#0F172A" font-weight="700" text-anchor="start">场景 02 · 滑动窗口日志：每个许可留一个时间戳</text>
+<text x="64.0" y="170.0" font-size="15" fill="#475569" font-weight="400" text-anchor="start">先清理、再加入、再比较日志长度。窗口是左开右闭 (now − window, now]，任意连续窗口都精确限制。</text>
+<rect x="64" y="194" width="52" height="4" rx="2" fill="#1D4ED8"/>
+<rect x="64" y="194" width="1152" height="4" rx="2" fill="url(#panel-top-rl)"/>
+<rect x="64.0" y="214.0" width="664.0" height="88.5" rx="14.0" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.3"/>
+<rect x="67.0" y="228.0" width="5.0" height="60.5" rx="2.5" fill="#1D4ED8"/>
+<circle cx="97.0" cy="245.0" r="13.0" fill="#1D4ED8"/>
+<text x="97.0" y="250.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+<text x="118.0" y="251.0" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">请求到达，读取 now</text>
+<text x="118.0" y="276.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">注入时钟必须非递减；检测到回拨 → IllegalStateException。</text>
+<line x1="396.0" y1="302.5" x2="396.0" y2="336.5" stroke="#1D4ED8" stroke-width="2.4" marker-end="url(#arrow-rl)" stroke-linecap="round"/>
+<rect x="64.0" y="338.5" width="664.0" height="88.5" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.3"/>
+<rect x="67.0" y="352.5" width="5.0" height="60.5" rx="2.5" fill="#1D4ED8"/>
+<circle cx="97.0" cy="369.5" r="13.0" fill="#1D4ED8"/>
+<text x="97.0" y="374.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
+<text x="118.0" y="375.5" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">先清理过期时间戳</text>
+<text x="118.0" y="400.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">while 队首 ≤ now − window → 弹出；等于左端点也算过期（左开右闭）。</text>
+<line x1="396.0" y1="427.0" x2="396.0" y2="461.0" stroke="#1D4ED8" stroke-width="2.4" marker-end="url(#arrow-rl)" stroke-linecap="round"/>
+<rect x="64.0" y="463.0" width="664.0" height="111.0" rx="14.0" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.3"/>
+<rect x="67.0" y="477.0" width="5.0" height="83.0" rx="2.5" fill="#D97706"/>
+<circle cx="97.0" cy="494.0" r="13.0" fill="#D97706"/>
+<text x="97.0" y="499.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
+<text x="118.0" y="500.0" font-size="18" fill="#78350F" font-weight="700" text-anchor="start">log.size() + permits ≤ limit？</text>
+<text x="118.0" y="525.0" font-size="14.5" fill="#15803D" font-weight="700" text-anchor="start">是</text>
+<text x="139.0" y="525.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">把 permits 个 now 记入日志 → 放行。</text>
+<text x="118.0" y="547.5" font-size="14.5" fill="#DC2626" font-weight="700" text-anchor="start">否</text>
+<text x="139.0" y="547.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">拒绝；时间戳一个都不加，不部分消耗。</text>
+<line x1="396.0" y1="574.0" x2="396.0" y2="608.0" stroke="#1D4ED8" stroke-width="2.4" marker-end="url(#arrow-rl)" stroke-linecap="round"/>
+<rect x="64.0" y="610.0" width="664.0" height="88.5" rx="14.0" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1.3"/>
+<rect x="67.0" y="624.0" width="5.0" height="60.5" rx="2.5" fill="#16A34A"/>
+<circle cx="97.0" cy="641.0" r="13.0" fill="#16A34A"/>
+<text x="97.0" y="646.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">4</text>
+<text x="118.0" y="647.0" font-size="18" fill="#14532D" font-weight="700" text-anchor="start">返回结果</text>
+<text x="118.0" y="672.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">空间 O(limit)：每条许可一个时间戳；精确，但内存随 limit 增长。</text>
+<rect x="756.0" y="214.0" width="460.0" height="610.0" rx="20.0" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.3"/>
+<text x="778.0" y="250.0" font-size="15.5" fill="#1E3A8A" font-weight="700" text-anchor="start">一眼看懂</text>
+<text x="778.0" y="273.0" font-size="12.5" fill="#64748B" font-weight="400" text-anchor="start">limit = 2，window = 1000ms：任意 (now−1000, now] 内最多 2 个</text>
+<text x="778.0" y="327.0" font-size="13" fill="#0F172A" font-weight="700" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">now = 10500</text>
+<text x="1194.0" y="327.0" font-size="11.5" fill="#64748B" font-weight="400" text-anchor="end" font-family="'Cascadia Mono','Consolas','Courier New',monospace">窗口 (9500, 10500]</text>
+<rect x="778.0" y="339.0" width="416.0" height="62.0" rx="12.0" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2"/>
+<rect x="796.0" y="355.0" width="86.0" height="30.0" rx="8.0" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.1"/>
+<text x="839.0" y="375.0" font-size="12.5" fill="#0F172A" font-weight="400" text-anchor="middle" font-family="'Cascadia Mono','Consolas','Courier New',monospace">10000</text>
+<rect x="892.0" y="355.0" width="86.0" height="30.0" rx="8.0" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.1"/>
+<text x="935.0" y="375.0" font-size="12.5" fill="#0F172A" font-weight="400" text-anchor="middle" font-family="'Cascadia Mono','Consolas','Courier New',monospace">10001</text>
+<text x="1182.0" y="375.0" font-size="12.5" fill="#DC2626" font-weight="700" text-anchor="end">2 / 2 → 拒绝</text>
+<line x1="778.0" y1="401.0" x2="1194.0" y2="401.0" stroke="#CBD5E1" stroke-width="1"/>
+<text x="782.0" y="421.0" font-size="12" fill="#64748B" font-weight="400" text-anchor="start">两个许可都在窗口内，再来 1 个就超限。</text>
+<text x="778.0" y="459.0" font-size="13" fill="#0F172A" font-weight="700" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">now = 11000</text>
+<text x="1194.0" y="459.0" font-size="11.5" fill="#64748B" font-weight="400" text-anchor="end" font-family="'Cascadia Mono','Consolas','Courier New',monospace">窗口 (10000, 11000]</text>
+<rect x="778.0" y="471.0" width="416.0" height="62.0" rx="12.0" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2"/>
+<rect x="796.0" y="487.0" width="86.0" height="30.0" rx="8.0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.1"/>
+<text x="839.0" y="507.0" font-size="12.5" fill="#94A3B8" font-weight="400" text-anchor="middle" font-family="'Cascadia Mono','Consolas','Courier New',monospace">10000</text>
+<rect x="892.0" y="487.0" width="86.0" height="30.0" rx="8.0" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.1"/>
+<text x="935.0" y="507.0" font-size="12.5" fill="#0F172A" font-weight="400" text-anchor="middle" font-family="'Cascadia Mono','Consolas','Courier New',monospace">10001</text>
+<text x="1182.0" y="507.0" font-size="12.5" fill="#15803D" font-weight="700" text-anchor="end">1 / 2 → 还能放 1 个</text>
+<line x1="778.0" y1="533.0" x2="1194.0" y2="533.0" stroke="#CBD5E1" stroke-width="1"/>
+<text x="782.0" y="553.0" font-size="12" fill="#64748B" font-weight="400" text-anchor="start">10000 恰好等于 now − window：已过期，被淘汰。</text>
+<rect x="778.0" y="583.0" width="416.0" height="92.0" rx="12.0" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.2"/>
+<text x="792.0" y="609.0" font-size="12.5" fill="#92400E" font-weight="700" text-anchor="start">为什么是左开右闭？</text>
+<text x="792.0" y="633.0" font-size="12.5" fill="#475569" font-weight="400" text-anchor="start">窗口 (now − window, now] 不含左端点：t = now − window 的许</text>
+<text x="792.0" y="652.0" font-size="12.5" fill="#475569" font-weight="400" text-anchor="start">可已过期；与测试契约一致。</text>
+<text x="778.0" y="703.0" font-size="12.5" fill="#0F172A" font-weight="700" text-anchor="start">测试轨迹（limit=2, window=1000）</text>
+<text x="778.0" y="727.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">10000 放 → 10001 放 → 10500 拒</text>
+<text x="778.0" y="749.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">10999 拒 → 11000 过期后放 1 个 → 再拒</text>
+<line x1="64" y1="860" x2="1216" y2="860" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="64.0" y="888.0" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="start">对应实现：ratelimit/SlidingWindowRateLimiter.java（写的是窗口日志，骨架待手撕）· 验收：RateLimiterTest</text>
+<text x="1216.0" y="888.0" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="end">后端常考 · 场景手册</text>
+</g>
+</svg>

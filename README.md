@@ -45,7 +45,7 @@
 | --- | --- | --- |
 | [`ConsistentHashDemo`](src/main/java/com/backend/essentials/consistenthash/ConsistentHashDemo.java) | 图中 RPC 选择器还原：MD5 取前 4 字节 + 虚拟节点 + `tailMap` 顺时针查找 + 节点下线迁移率 | 3 节点下线 1 个，迁移约 1/3 请求 |
 | [`WeightedLoadBalancerDemo`](src/main/java/com/backend/essentials/consistenthash/WeightedLoadBalancerDemo.java) | 三方案对比：区间划分 / 加权一致性哈希 / P 控制器反馈闭环 | 100 万请求，区间划分偏差 +0.23% |
-| [`HashBiasDiagnostic`](src/main/java/com/backend/essentials/consistenthash/HashBiasDiagnostic.java) | 哈希倾斜诊断：直接算环上弧长比例，定位 FNV-1a 对相似命名的系统性偏差 | FNV-1a factor=100 偏差 1.8%，Murmur3 收敛到 ±0.2% |
+| [`HashBiasDiagnostic`](src/main/java/com/backend/essentials/consistenthash/HashBiasDiagnostic.java) | 哈希倾斜诊断：直接算环上弧长比例，定位 FNV-1a 对相似命名的系统性偏差 | FNV-1a factor=100 偏差 1.8%~2.8%；Murmur3 factor=1000 收敛到 ±0.2 个百分点内 |
 | [`ProductionWeightedBalancer`](src/main/java/com/backend/essentials/consistenthash/ProductionWeightedBalancer.java) | 生产级 30/70 加权负载均衡：Murmur3 + 不可变环 + `AtomicReference` 原子换环 + 反馈闭环 | 100 万请求 A 占比 29.9944%，偏差 −0.0056% |
 
 运行方式：
@@ -57,6 +57,18 @@ java -cp target/classes com.backend.essentials.consistenthash.WeightedLoadBalanc
 java -cp target/classes com.backend.essentials.consistenthash.HashBiasDiagnostic
 java -cp target/classes com.backend.essentials.consistenthash.ProductionWeightedBalancer
 ```
+
+### 场景手册（带流程图）
+
+把题目放回真实场景里读：[**docs/scenarios/README.md**](docs/scenarios/README.md)（3 个专题、13 个场景，每个场景一张 SVG 流程图）。
+
+| 专题 | 场景 | 手册 |
+| --- | --- | --- |
+| 01 一致性哈希 | key 亲和 / 节点下线迁移 / 30-70 加权三方案 / 哈希倾斜诊断 / 生产化动态换环 | [一致性哈希场景手册](docs/scenarios/consistenthash/README.md) |
+| 02 限流器 | 固定窗口 / 滑动日志 / 滑动计数 / 漏桶 / 令牌桶 / 选型决策 | [限流器场景手册](docs/scenarios/ratelimit/README.md) |
+| 04 LRU | 基础 O(1) LRU / 带过期时间 TTL 的 LRU | [LRU 场景手册](docs/scenarios/cache/README.md) |
+
+> 图中已有的固定窗口、滑动窗口日志、令牌桶不重复建题；漏桶、滑动窗口计数、LRU + TTL 仅补充场景解析与流程图，不代写实现。
 
 ## 快速开始
 
@@ -94,7 +106,9 @@ mvn test
 ├── pom.xml                         # Java 21 + JUnit 5，仅此一个构建文件
 ├── README.md                       # 项目说明、题目清单、练习法
 ├── docs/
-│   └── INTERVIEW.md                # 每题口头追问、复杂度与检查清单
+│   ├── INTERVIEW.md                # 每题口头追问、复杂度与检查清单
+│   ├── scenarios/                  # 13 个场景手册（场景 + 数值 + 边界 + 追问）
+│   └── diagrams/                   # 每个场景一张 SVG 流程图（按专题分目录）
 └── src/
     ├── main/java/com/backend/essentials/
     │   ├── consistenthash/         # 01 一致性哈希
@@ -146,6 +160,7 @@ mvn test
 - 哈希碰撞时怎样避免覆盖？如何按 `TreeMap.ceilingKey` / `firstKey` 完成顺时针回绕？
 - `add/remove` 幂等与重复添加节点；空环、单节点、哈希为负值时的行为。
 - 追问：节点权重不同如何实现？并发读多写少时怎样降低锁竞争？
+- 场景与流程图：[一致性哈希场景手册](docs/scenarios/consistenthash/README.md)（5 个场景，含本轮 4 个 Demo 实测分析）
 
 ### 02 三种限流器
 
@@ -154,6 +169,7 @@ mvn test
 - **令牌桶**：初始桶是否满？小数时间间隔的余量如何保留？令牌不足时失败是否消耗令牌？
 - 全部线程安全；构造参数与 `permits <= 0` 校验；注入时钟便于确定性测试。
 - 追问：漏桶和令牌桶区别？固定窗口计数与滑动窗口计数如何处理临界问题？分布式场景怎样用 Redis Lua 实现？
+- 场景与流程图：[限流器场景手册](docs/scenarios/ratelimit/README.md)（图中 5 种算法 + 选型决策）
 
 ### 03 自研线程池
 
@@ -169,6 +185,7 @@ mvn test
 - 为什么 `get` 也算访问要移到链表头？`put` 已存在 key 不能误增容量。
 - 删除节点时双向指针、map 清理、容量判断的边界；cap=1 情况。
 - 追问：线程安全 LRU 怎么做？为什么继承 `LinkedHashMap` 不是面试想要的手写答案？
+- 场景与流程图：[LRU 场景手册](docs/scenarios/cache/README.md)（基础 LRU + 带过期时间的 LRU）
 
 ### 05 LFU Cache
 
@@ -214,4 +231,5 @@ mvn test
 ## 练习文档
 
 - [docs/INTERVIEW.md](docs/INTERVIEW.md)：每题口头追问、复杂度、面试表述模板与自评表
+- [docs/scenarios/README.md](docs/scenarios/README.md)：场景手册总览（一致性哈希 / 限流器 / LRU，含 SVG 流程图）
 - 题目源码位于 `src/main/java/com/backend/essentials/`，验收测试位于 `src/test/java/com/backend/essentials/`

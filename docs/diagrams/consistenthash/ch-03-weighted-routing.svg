@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1137.5" width="1280" height="1137.5" role="img" aria-labelledby="doc-title doc-desc" xml:lang="zh-CN">
+<title id="doc-title">场景 03 · A 30% / B 70%：三种加权方案怎么选</title>
+<desc id="doc-desc">SCENARIO 03  ·  CONSISTENT HASH：场景 03 · A 30% / B 70%：三种加权方案怎么选。同一个目标比例，三种实现：区间划分最精确、加权哈希环支持节点变化、反馈闭环消除运行时系统性偏差。</desc>
+<defs>
+<marker id="arrow-ch" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0F766E"/></marker>
+<marker id="arrow-gray" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94A3B8"/></marker>
+<marker id="arrow-red" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#DC2626"/></marker>
+<linearGradient id="panel-top-ch" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0F766E" stop-opacity="0.10"/><stop offset="1" stop-color="#0F766E" stop-opacity="0"/></linearGradient>
+</defs>
+<g font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC','Segoe UI',sans-serif">
+<rect width="1280" height="1137.5" fill="#F1F5F9"/>
+<circle cx="1210" cy="40" r="150" fill="#0F766E" opacity="0.05"/>
+<circle cx="40" cy="1107.5" r="130" fill="#94A3B8" opacity="0.045"/>
+<rect x="26" y="20" width="1228" height="1097.5" rx="28" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+<text x="64.0" y="66.0" font-size="12.5" fill="#0F766E" font-weight="700" text-anchor="start" letter-spacing="1.8">SCENARIO 03  ·  CONSISTENT HASH</text>
+<rect x="1116.0" y="44" width="100.0" height="32" rx="16" fill="#0F766E"/>
+<text x="1166.0" y="64.7" font-size="13.5" fill="#FFFFFF" font-weight="700" text-anchor="middle">一致性哈希</text>
+<text x="64.0" y="112.0" font-size="32" fill="#0F172A" font-weight="700" text-anchor="start">场景 03 · A 30% / B 70%：三种加权方案怎么选</text>
+<text x="64.0" y="170.0" font-size="15" fill="#475569" font-weight="400" text-anchor="start">同一个目标比例，三种实现：区间划分最精确、加权哈希环支持节点变化、反馈闭环消除运行时系统性偏差。</text>
+<rect x="64" y="194" width="52" height="4" rx="2" fill="#0F766E"/>
+<rect x="64" y="194" width="1152" height="4" rx="2" fill="url(#panel-top-ch)"/>
+<rect x="64.0" y="214.0" width="1152.0" height="87.0" rx="18.0" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1.3"/>
+<rect x="67.0" y="230.0" width="5.0" height="55.0" rx="2.5" fill="#0F766E"/>
+<text x="90.0" y="252.0" font-size="19" fill="#0F172A" font-weight="700" text-anchor="start">目标：A 拿 30%，B 拿 70%，100 万个请求</text>
+<text x="90.0" y="278.0" font-size="14" fill="#475569" font-weight="400" text-anchor="start">先问两件事：节点集合会不会变？运行时会不会持续偏？答案决定用哪种方案。</text>
+<rect x="1104.0" y="240.0" width="88.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.1"/>
+<text x="1148.0" y="259.0" font-size="12" fill="#0F766E" font-weight="700" text-anchor="middle">factor 实测</text>
+<rect x="1030.0" y="240.0" width="66.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.1"/>
+<text x="1063.0" y="259.0" font-size="12" fill="#0F766E" font-weight="700" text-anchor="middle">30 / 70</text>
+<rect x="937.0" y="240.0" width="85.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.1"/>
+<text x="979.5" y="259.0" font-size="12" fill="#0F766E" font-weight="700" text-anchor="middle">100 万请求</text>
+<rect x="64.0" y="322.0" width="182.0" height="32.0" rx="16.0" fill="#0F766E"/>
+<text x="155.0" y="342.9" font-size="13.5" fill="#FFFFFF" font-weight="700" text-anchor="middle">方案一 · 确定性区间划分</text>
+<rect x="64.0" y="374.0" width="352.0" height="88.5" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.3"/>
+<rect x="67.0" y="388.0" width="5.0" height="60.5" rx="2.5" fill="#0F766E"/>
+<circle cx="97.0" cy="405.0" r="13.0" fill="#0F766E"/>
+<text x="97.0" y="410.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+<text x="118.0" y="411.0" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">key 求 FNV-1a 哈希</text>
+<text x="118.0" y="436.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">取无符号 32 位：h &amp; 0xFFFFFFFFL。</text>
+<line x1="240.0" y1="462.5" x2="240.0" y2="484.5" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arrow-ch)" stroke-linecap="round"/>
+<rect x="64.0" y="486.5" width="352.0" height="111.0" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.3"/>
+<rect x="67.0" y="500.5" width="5.0" height="83.0" rx="2.5" fill="#0F766E"/>
+<circle cx="97.0" cy="517.5" r="13.0" fill="#0F766E"/>
+<text x="97.0" y="522.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
+<text x="118.0" y="523.5" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">映射到 [0, 10000)</text>
+<text x="118.0" y="548.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">p = (h × 10000) &gt;&gt;&gt; 32；按权重切区</text>
+<text x="118.0" y="571.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">间。</text>
+<line x1="240.0" y1="597.5" x2="240.0" y2="619.5" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arrow-ch)" stroke-linecap="round"/>
+<rect x="64.0" y="621.5" width="352.0" height="111.0" rx="14.0" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.3"/>
+<rect x="67.0" y="635.5" width="5.0" height="83.0" rx="2.5" fill="#D97706"/>
+<circle cx="97.0" cy="652.5" r="13.0" fill="#D97706"/>
+<text x="97.0" y="657.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
+<text x="118.0" y="658.5" font-size="18" fill="#78350F" font-weight="700" text-anchor="start">p &lt; 3000？</text>
+<text x="118.0" y="683.5" font-size="14.5" fill="#15803D" font-weight="700" text-anchor="start">是</text>
+<text x="139.0" y="683.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">交给 A（30% 区间）</text>
+<text x="118.0" y="706.0" font-size="14.5" fill="#DC2626" font-weight="700" text-anchor="start">否</text>
+<text x="139.0" y="706.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">交给 B（70% 区间）</text>
+<line x1="240.0" y1="732.5" x2="240.0" y2="754.5" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arrow-ch)" stroke-linecap="round"/>
+<rect x="64.0" y="756.5" width="352.0" height="109.0" rx="14.0" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1.3"/>
+<rect x="67.0" y="770.5" width="5.0" height="81.0" rx="2.5" fill="#16A34A"/>
+<circle cx="97.0" cy="787.5" r="13.0" fill="#16A34A"/>
+<text x="97.0" y="792.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">✓</text>
+<text x="118.0" y="793.5" font-size="16" fill="#14532D" font-weight="700" text-anchor="start">实测：A = 30.2325%（+0.2325%）</text>
+<text x="118.0" y="818.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">哈希均匀时比例由数学保证，误差主要是</text>
+<text x="118.0" y="841.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">采样噪声。</text>
+<text x="68.0" y="895.5" font-size="12.5" fill="#64748B" font-weight="400" text-anchor="start">取舍：节点固定时最准、最省；新增/下线节点要重切整个区</text>
+<text x="68.0" y="914.5" font-size="12.5" fill="#64748B" font-weight="400" text-anchor="start">间。</text>
+<rect x="464.0" y="322.0" width="182.0" height="32.0" rx="16.0" fill="#1D4ED8"/>
+<text x="555.0" y="342.9" font-size="13.5" fill="#FFFFFF" font-weight="700" text-anchor="middle">方案二 · 加权一致性哈希</text>
+<rect x="464.0" y="374.0" width="352.0" height="111.0" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.3"/>
+<rect x="467.0" y="388.0" width="5.0" height="83.0" rx="2.5" fill="#0F766E"/>
+<circle cx="497.0" cy="405.0" r="13.0" fill="#0F766E"/>
+<text x="497.0" y="410.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+<text x="518.0" y="411.0" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">虚拟节点数 = 权重 × factor</text>
+<text x="518.0" y="436.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">A：30 × f 个；B：70 × f 个，按权重撒</text>
+<text x="518.0" y="458.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">点。</text>
+<line x1="640.0" y1="485.0" x2="640.0" y2="507.0" stroke="#1D4ED8" stroke-width="2.2" marker-end="url(#arrow-ch)" stroke-linecap="round"/>
+<rect x="464.0" y="509.0" width="352.0" height="111.0" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.3"/>
+<rect x="467.0" y="523.0" width="5.0" height="83.0" rx="2.5" fill="#0F766E"/>
+<circle cx="497.0" cy="540.0" r="13.0" fill="#0F766E"/>
+<text x="497.0" y="545.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
+<text x="518.0" y="546.0" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">建环并 ceiling 查找</text>
+<text x="518.0" y="571.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">和场景 01 一样：key 顺时针找下一个虚</text>
+<text x="518.0" y="593.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">拟节点。</text>
+<line x1="640.0" y1="620.0" x2="640.0" y2="642.0" stroke="#1D4ED8" stroke-width="2.2" marker-end="url(#arrow-ch)" stroke-linecap="round"/>
+<rect x="464.0" y="644.0" width="352.0" height="88.5" rx="14.0" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1.3"/>
+<rect x="467.0" y="658.0" width="5.0" height="60.5" rx="2.5" fill="#0F766E"/>
+<circle cx="497.0" cy="675.0" r="13.0" fill="#0F766E"/>
+<text x="497.0" y="680.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
+<text x="518.0" y="681.0" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">弧长占比 ≈ 权重</text>
+<text x="518.0" y="706.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">大数定律 + 高质量哈希才贴近 30 / 70。</text>
+<line x1="640.0" y1="732.5" x2="640.0" y2="754.5" stroke="#1D4ED8" stroke-width="2.2" marker-end="url(#arrow-ch)" stroke-linecap="round"/>
+<rect x="464.0" y="756.5" width="352.0" height="108.0" rx="14.0" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1.3"/>
+<rect x="467.0" y="770.5" width="5.0" height="80.0" rx="2.5" fill="#16A34A"/>
+<circle cx="497.0" cy="787.5" r="13.0" fill="#16A34A"/>
+<text x="497.0" y="792.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">✓</text>
+<text x="518.0" y="793.5" font-size="15" fill="#14532D" font-weight="700" text-anchor="start">实测：f=10 → 29.3144%；f=100 → 28.6494%</text>
+<text x="518.0" y="818.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">f=1000 → 29.1269%（仍低于 30%，见</text>
+<text x="518.0" y="841.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">场景 04）</text>
+<text x="468.0" y="894.5" font-size="12.5" fill="#64748B" font-weight="400" text-anchor="start">取舍：支持节点增减，只迁相邻区间；比例受哈希质量、虚</text>
+<text x="468.0" y="913.5" font-size="12.5" fill="#64748B" font-weight="400" text-anchor="start">拟节点数和碰撞处理影响。</text>
+<rect x="864.0" y="322.0" width="223.0" height="32.0" rx="16.0" fill="#B45309"/>
+<text x="975.5" y="342.9" font-size="13.5" fill="#FFFFFF" font-weight="700" text-anchor="middle">方案三 · 反馈闭环（P 控制器）</text>
+<rect x="864.0" y="374.0" width="352.0" height="88.5" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.3"/>
+<rect x="867.0" y="388.0" width="5.0" height="60.5" rx="2.5" fill="#0F766E"/>
+<circle cx="897.0" cy="405.0" r="13.0" fill="#0F766E"/>
+<text x="897.0" y="410.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+<text x="918.0" y="411.0" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">观测实际比例 measured</text>
+<text x="918.0" y="436.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">在一个统计窗口内统计 A 实际承接的流量。</text>
+<line x1="1040.0" y1="462.5" x2="1040.0" y2="484.5" stroke="#B45309" stroke-width="2.2" marker-end="url(#arrow-ch)" stroke-linecap="round"/>
+<rect x="864.0" y="486.5" width="352.0" height="111.0" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.3"/>
+<rect x="867.0" y="500.5" width="5.0" height="83.0" rx="2.5" fill="#0F766E"/>
+<circle cx="897.0" cy="517.5" r="13.0" fill="#0F766E"/>
+<text x="897.0" y="522.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
+<text x="918.0" y="523.5" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">算误差并修正权重</text>
+<text x="918.0" y="548.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">w += Kp × (target − measured)，再做</text>
+<text x="918.0" y="571.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">上下限幅。</text>
+<line x1="1040.0" y1="597.5" x2="1040.0" y2="619.5" stroke="#B45309" stroke-width="2.2" marker-end="url(#arrow-ch)" stroke-linecap="round"/>
+<rect x="864.0" y="621.5" width="352.0" height="111.0" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.3"/>
+<rect x="867.0" y="635.5" width="5.0" height="83.0" rx="2.5" fill="#0F766E"/>
+<circle cx="897.0" cy="652.5" r="13.0" fill="#0F766E"/>
+<text x="897.0" y="657.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
+<text x="918.0" y="658.5" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">按新权重建环</text>
+<text x="918.0" y="683.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">生产做法见场景 05：不可变环 + 原子换</text>
+<text x="918.0" y="706.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">环。</text>
+<line x1="1040.0" y1="732.5" x2="1040.0" y2="754.5" stroke="#B45309" stroke-width="2.2" marker-end="url(#arrow-ch)" stroke-linecap="round"/>
+<rect x="864.0" y="756.5" width="352.0" height="108.0" rx="14.0" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1.3"/>
+<rect x="867.0" y="770.5" width="5.0" height="80.0" rx="2.5" fill="#16A34A"/>
+<circle cx="897.0" cy="787.5" r="13.0" fill="#16A34A"/>
+<text x="897.0" y="792.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">✓</text>
+<text x="918.0" y="793.5" font-size="15" fill="#14532D" font-weight="700" text-anchor="start">模拟 A 侧 +8% 偏差：第 10 轮实测 30.071%</text>
+<text x="918.0" y="818.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">设定权重 30% → 27.843%（Kp=0.3）；</text>
+<text x="918.0" y="841.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">下一轮 27.822%。</text>
+<text x="868.0" y="894.5" font-size="12.5" fill="#64748B" font-weight="400" text-anchor="start">取舍：能消除系统性偏差；依赖观测窗口、参数整定和安全</text>
+<text x="868.0" y="913.5" font-size="12.5" fill="#64748B" font-weight="400" text-anchor="start">换环，调得太频繁会抖。</text>
+<rect x="64.0" y="951.5" width="1152.0" height="92.0" rx="16.0" fill="#0F172A"/>
+<text x="88.0" y="985.5" font-size="13" fill="#5EEAD4" font-weight="700" text-anchor="start" letter-spacing="1">怎么选</text>
+<text x="88.0" y="1013.5" font-size="14" fill="#F8FAFC" font-weight="400" text-anchor="start">节点固定、要最精确 → 区间划分 ｜ 节点会增减 → 加权哈希环 ｜ 运行时持续偏 → 反馈闭环 + 安全换环</text>
+<line x1="64" y1="1079.5" x2="1216" y2="1079.5" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="64.0" y="1107.5" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="start">对应实现：consistenthash/WeightedLoadBalancerDemo.java（main）· 100 万请求实跑</text>
+<text x="1216.0" y="1107.5" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="end">后端常考 · 场景手册</text>
+</g>
+</svg>

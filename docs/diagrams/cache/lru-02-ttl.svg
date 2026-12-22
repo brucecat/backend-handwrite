@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1048" width="1280" height="1048" role="img" aria-labelledby="doc-title doc-desc" xml:lang="zh-CN">
+<title id="doc-title">场景 02 · 带过期时间的 LRU：先看“死没死”，再看“用没用”</title>
+<desc id="doc-desc">SCENARIO 02  ·  LRU CACHE：场景 02 · 带过期时间的 LRU：先看“死没死”，再看“用没用”。每个节点多存一个 expireAt；TTL 决定值还能不能用，LRU 决定容量满时淘汰谁。两者是两条独立的线。</desc>
+<defs>
+<marker id="arrow-lru" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6D28D9"/></marker>
+<marker id="arrow-gray" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94A3B8"/></marker>
+<marker id="arrow-red" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#DC2626"/></marker>
+<linearGradient id="panel-top-lru" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6D28D9" stop-opacity="0.10"/><stop offset="1" stop-color="#6D28D9" stop-opacity="0"/></linearGradient>
+</defs>
+<g font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC','Segoe UI',sans-serif">
+<rect width="1280" height="1048" fill="#F1F5F9"/>
+<circle cx="1210" cy="40" r="150" fill="#6D28D9" opacity="0.05"/>
+<circle cx="40" cy="1018" r="130" fill="#94A3B8" opacity="0.045"/>
+<rect x="26" y="20" width="1228" height="1008" rx="28" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+<text x="64.0" y="66.0" font-size="12.5" fill="#6D28D9" font-weight="700" text-anchor="start" letter-spacing="1.8">SCENARIO 02  ·  LRU CACHE</text>
+<rect x="1125.0" y="44" width="91.0" height="32" rx="16" fill="#6D28D9"/>
+<text x="1170.5" y="64.7" font-size="13.5" fill="#FFFFFF" font-weight="700" text-anchor="middle">LRU 缓存</text>
+<text x="64.0" y="112.0" font-size="32" fill="#0F172A" font-weight="700" text-anchor="start">场景 02 · 带过期时间的 LRU：先看“死没死”，再看“用没用”</text>
+<text x="64.0" y="170.0" font-size="15" fill="#475569" font-weight="400" text-anchor="start">每个节点多存一个 expireAt；TTL 决定值还能不能用，LRU 决定容量满时淘汰谁。两者是两条独立的线。</text>
+<rect x="64" y="194" width="52" height="4" rx="2" fill="#6D28D9"/>
+<rect x="64" y="194" width="1152" height="4" rx="2" fill="url(#panel-top-lru)"/>
+<rect x="64.0" y="214.0" width="664.0" height="88.5" rx="14.0" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1.3"/>
+<rect x="67.0" y="228.0" width="5.0" height="60.5" rx="2.5" fill="#6D28D9"/>
+<circle cx="97.0" cy="245.0" r="13.0" fill="#6D28D9"/>
+<text x="97.0" y="250.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+<text x="118.0" y="251.0" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">get(key)</text>
+<text x="118.0" y="276.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">先查 map 定位节点。</text>
+<line x1="396.0" y1="302.5" x2="396.0" y2="330.5" stroke="#6D28D9" stroke-width="2.4" marker-end="url(#arrow-lru)" stroke-linecap="round"/>
+<rect x="64.0" y="332.5" width="664.0" height="111.0" rx="14.0" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.3"/>
+<rect x="67.0" y="346.5" width="5.0" height="83.0" rx="2.5" fill="#D97706"/>
+<circle cx="97.0" cy="363.5" r="13.0" fill="#D97706"/>
+<text x="97.0" y="368.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
+<text x="118.0" y="369.5" font-size="18" fill="#78350F" font-weight="700" text-anchor="start">命中且 now &lt; expireAt？</text>
+<text x="118.0" y="394.5" font-size="14.5" fill="#15803D" font-weight="700" text-anchor="start">是</text>
+<text x="139.0" y="394.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">移到链表头（最近使用）→ 返回 value。</text>
+<text x="118.0" y="417.0" font-size="14.5" fill="#DC2626" font-weight="700" text-anchor="start">否</text>
+<text x="139.0" y="417.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">未命中返回 null；若已过期，顺手从链表和 map 删除（惰性过期）后返回 null。</text>
+<line x1="396.0" y1="443.5" x2="396.0" y2="471.5" stroke="#6D28D9" stroke-width="2.4" marker-end="url(#arrow-lru)" stroke-linecap="round"/>
+<rect x="64.0" y="473.5" width="664.0" height="111.0" rx="14.0" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1.3"/>
+<rect x="67.0" y="487.5" width="5.0" height="83.0" rx="2.5" fill="#6D28D9"/>
+<circle cx="97.0" cy="504.5" r="13.0" fill="#6D28D9"/>
+<text x="97.0" y="509.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
+<text x="118.0" y="510.5" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">put(key, value, ttl)</text>
+<text x="118.0" y="535.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">算 expireAt = now + ttl；key 已存在时更新 value、expireAt 并移到头；已过期按不</text>
+<text x="118.0" y="558.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">存在处理。</text>
+<line x1="396.0" y1="584.5" x2="396.0" y2="612.5" stroke="#6D28D9" stroke-width="2.4" marker-end="url(#arrow-lru)" stroke-linecap="round"/>
+<rect x="64.0" y="614.5" width="664.0" height="111.0" rx="14.0" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.3"/>
+<rect x="67.0" y="628.5" width="5.0" height="83.0" rx="2.5" fill="#D97706"/>
+<circle cx="97.0" cy="645.5" r="13.0" fill="#D97706"/>
+<text x="97.0" y="650.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">4</text>
+<text x="118.0" y="651.5" font-size="18" fill="#78350F" font-weight="700" text-anchor="start">新 key 且容量已满吗？</text>
+<text x="118.0" y="676.5" font-size="14.5" fill="#15803D" font-weight="700" text-anchor="start">是</text>
+<text x="139.0" y="676.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">先清理过期节点；仍然满 → 淘汰链表尾（LRU）。</text>
+<text x="118.0" y="699.0" font-size="14.5" fill="#DC2626" font-weight="700" text-anchor="start">否</text>
+<text x="139.0" y="699.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">不需要腾空间。</text>
+<line x1="396.0" y1="725.5" x2="396.0" y2="753.5" stroke="#6D28D9" stroke-width="2.4" marker-end="url(#arrow-lru)" stroke-linecap="round"/>
+<rect x="64.0" y="755.5" width="664.0" height="88.5" rx="14.0" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1.3"/>
+<rect x="67.0" y="769.5" width="5.0" height="60.5" rx="2.5" fill="#16A34A"/>
+<circle cx="97.0" cy="786.5" r="13.0" fill="#16A34A"/>
+<text x="97.0" y="791.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">5</text>
+<text x="118.0" y="792.5" font-size="18" fill="#14532D" font-weight="700" text-anchor="start">插入新节点到链表头 + 写入 map</text>
+<text x="118.0" y="817.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">写入 expireAt；size 加 1。</text>
+<rect x="756.0" y="214.0" width="460.0" height="740.0" rx="20.0" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1.3"/>
+<text x="778.0" y="250.0" font-size="15.5" fill="#4C1D95" font-weight="700" text-anchor="start">一眼看懂</text>
+<text x="778.0" y="273.0" font-size="12.5" fill="#64748B" font-weight="400" text-anchor="start">容量 = 3，TTL = 5s：LRU 顺序与过期时刻是两条独立的线</text>
+<text x="778.0" y="317.0" font-size="12" fill="#64748B" font-weight="700" text-anchor="start">t = 3：get A 命中后，链表顺序 A → C → B</text>
+<text x="790.0" y="341.0" font-size="11" fill="#6D28D9" font-weight="700" text-anchor="start">head</text>
+<text x="1182.0" y="341.0" font-size="11" fill="#64748B" font-weight="700" text-anchor="end">tail</text>
+<rect x="790.0" y="347.0" width="116.0" height="58.0" rx="12.0" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.3"/>
+<text x="848.0" y="373.0" font-size="15.5" fill="#0F172A" font-weight="700" text-anchor="middle">A</text>
+<text x="848.0" y="392.0" font-size="11" fill="#64748B" font-weight="400" text-anchor="middle">expireAt 5s</text>
+<line x1="909.0" y1="365.0" x2="925.0" y2="365.0" stroke="#6D28D9" stroke-width="1.8" marker-end="url(#arrow-lru)" stroke-linecap="round"/>
+<line x1="925.0" y1="389.0" x2="909.0" y2="389.0" stroke="#6D28D9" stroke-width="1.8" marker-end="url(#arrow-lru)" stroke-linecap="round"/>
+<rect x="928.0" y="347.0" width="116.0" height="58.0" rx="12.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3"/>
+<text x="986.0" y="373.0" font-size="15.5" fill="#0F172A" font-weight="700" text-anchor="middle">C</text>
+<text x="986.0" y="392.0" font-size="11" fill="#64748B" font-weight="400" text-anchor="middle">expireAt 7s</text>
+<line x1="1047.0" y1="365.0" x2="1063.0" y2="365.0" stroke="#6D28D9" stroke-width="1.8" marker-end="url(#arrow-lru)" stroke-linecap="round"/>
+<line x1="1063.0" y1="389.0" x2="1047.0" y2="389.0" stroke="#6D28D9" stroke-width="1.8" marker-end="url(#arrow-lru)" stroke-linecap="round"/>
+<rect x="1066.0" y="347.0" width="116.0" height="58.0" rx="12.0" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.3"/>
+<text x="1124.0" y="373.0" font-size="15.5" fill="#0F172A" font-weight="700" text-anchor="middle">B</text>
+<text x="1124.0" y="392.0" font-size="11" fill="#64748B" font-weight="400" text-anchor="middle">expireAt 6s</text>
+<text x="778.0" y="425.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start">B 的过期时刻最早（6s），但它在链表尾：过期顺序 ≠ LRU 顺序。过期条目</text>
+<text x="778.0" y="443.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start">被访问到、或容量清理时，才从链表与 map 摘除。</text>
+<text x="778.0" y="479.0" font-size="12.5" fill="#0F172A" font-weight="700" text-anchor="start">走一遍</text>
+<circle cx="783.0" cy="501.0" r="3.5" fill="#6D28D9"/>
+<text x="796.0" y="505.0" font-size="11.5" fill="#6D28D9" font-weight="700" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">t=0</text>
+<text x="840.0" y="505.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">put A → expire 5s</text>
+<circle cx="783.0" cy="525.0" r="3.5" fill="#6D28D9"/>
+<text x="796.0" y="529.0" font-size="11.5" fill="#6D28D9" font-weight="700" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">t=1</text>
+<text x="840.0" y="529.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">put B → expire 6s</text>
+<circle cx="783.0" cy="549.0" r="3.5" fill="#6D28D9"/>
+<text x="796.0" y="553.0" font-size="11.5" fill="#6D28D9" font-weight="700" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">t=2</text>
+<text x="840.0" y="553.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">put C → expire 7s</text>
+<circle cx="783.0" cy="573.0" r="3.5" fill="#15803D"/>
+<text x="796.0" y="577.0" font-size="11.5" fill="#15803D" font-weight="700" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">t=3</text>
+<text x="840.0" y="577.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">get A：命中，移到头；TTL 不续期</text>
+<circle cx="783.0" cy="597.0" r="3.5" fill="#DC2626"/>
+<text x="796.0" y="601.0" font-size="11.5" fill="#DC2626" font-weight="700" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">t=6</text>
+<text x="840.0" y="601.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">get B：now ≥ 6s → 删除，返回 null</text>
+<circle cx="783.0" cy="621.0" r="3.5" fill="#6D28D9"/>
+<text x="796.0" y="625.0" font-size="11.5" fill="#6D28D9" font-weight="700" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">t=6</text>
+<text x="840.0" y="625.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">put D：B 已不在，大小 2 → 直接插入头</text>
+<rect x="778.0" y="661.0" width="416.0" height="140.0" rx="12.0" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="1.2"/>
+<text x="792.0" y="687.0" font-size="12.5" fill="#4C1D95" font-weight="700" text-anchor="start">过期清理的三种触发</text>
+<text x="792.0" y="711.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">· 惰性删除：get/put 碰到过期节点时才删；实现简单，但死节点可能占</text>
+<text x="792.0" y="728.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">着容量。</text>
+<text x="792.0" y="747.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">· 主动清理：按 expireAt 建最小堆（O(log n)）或定期扫链表（O(n)）；</text>
+<text x="792.0" y="764.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">及时释放，成本更高。</text>
+<text x="792.0" y="783.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">· 容量满时：先清过期，再淘汰 LRU 尾部；否则可能淘汰活节点、留下死</text>
+<text x="792.0" y="800.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">节点。</text>
+<rect x="778.0" y="817.0" width="416.0" height="112.0" rx="12.0" fill="#FFF7ED" stroke="#FDE68A" stroke-width="1.2"/>
+<text x="792.0" y="843.0" font-size="12.5" fill="#92400E" font-weight="700" text-anchor="start">TTL 固定还是滑动？先写进契约</text>
+<text x="792.0" y="867.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">固定 TTL：get 只刷新 LRU，不延长 expireAt（本页示例）；滑动 TTL：</text>
+<text x="792.0" y="884.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">命中时 expireAt = now + ttl。两种都常见，选一种并写进 Javadoc。</text>
+<line x1="64" y1="990" x2="1216" y2="990" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="64.0" y="1018.0" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="start">场景扩展 · 在 cache/LruCache.java 上增加 TTL · 本仓库暂无 TTL 手写类</text>
+<text x="1216.0" y="1018.0" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="end">后端常考 · 场景手册</text>
+</g>
+</svg>

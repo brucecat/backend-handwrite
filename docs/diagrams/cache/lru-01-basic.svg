@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1046.5" width="1280" height="1046.5" role="img" aria-labelledby="doc-title doc-desc" xml:lang="zh-CN">
+<title id="doc-title">场景 01 · LRU：get 也要“续命”</title>
+<desc id="doc-desc">SCENARIO 01  ·  LRU CACHE：场景 01 · LRU：get 也要“续命”。HashMap + 双向链表：链表头是最近使用，链表尾是最久未使用；get 命中也要移到头，所有操作 O(1)。</desc>
+<defs>
+<marker id="arrow-lru" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6D28D9"/></marker>
+<marker id="arrow-gray" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94A3B8"/></marker>
+<marker id="arrow-red" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#DC2626"/></marker>
+<linearGradient id="panel-top-lru" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6D28D9" stop-opacity="0.10"/><stop offset="1" stop-color="#6D28D9" stop-opacity="0"/></linearGradient>
+</defs>
+<g font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC','Segoe UI',sans-serif">
+<rect width="1280" height="1046.5" fill="#F1F5F9"/>
+<circle cx="1210" cy="40" r="150" fill="#6D28D9" opacity="0.05"/>
+<circle cx="40" cy="1016.5" r="130" fill="#94A3B8" opacity="0.045"/>
+<rect x="26" y="20" width="1228" height="1006.5" rx="28" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+<text x="64.0" y="66.0" font-size="12.5" fill="#6D28D9" font-weight="700" text-anchor="start" letter-spacing="1.8">SCENARIO 01  ·  LRU CACHE</text>
+<rect x="1125.0" y="44" width="91.0" height="32" rx="16" fill="#6D28D9"/>
+<text x="1170.5" y="64.7" font-size="13.5" fill="#FFFFFF" font-weight="700" text-anchor="middle">LRU 缓存</text>
+<text x="64.0" y="112.0" font-size="32" fill="#0F172A" font-weight="700" text-anchor="start">场景 01 · LRU：get 也要“续命”</text>
+<text x="64.0" y="170.0" font-size="15" fill="#475569" font-weight="400" text-anchor="start">HashMap + 双向链表：链表头是最近使用，链表尾是最久未使用；get 命中也要移到头，所有操作 O(1)。</text>
+<rect x="64" y="194" width="52" height="4" rx="2" fill="#6D28D9"/>
+<rect x="64" y="194" width="1152" height="4" rx="2" fill="url(#panel-top-lru)"/>
+<rect x="64.0" y="214.0" width="664.0" height="88.5" rx="14.0" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1.3"/>
+<rect x="67.0" y="228.0" width="5.0" height="60.5" rx="2.5" fill="#6D28D9"/>
+<circle cx="97.0" cy="245.0" r="13.0" fill="#6D28D9"/>
+<text x="97.0" y="250.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+<text x="118.0" y="251.0" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">get(key)</text>
+<text x="118.0" y="276.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">先查 HashMap，O(1) 定位节点。</text>
+<line x1="396.0" y1="302.5" x2="396.0" y2="328.5" stroke="#6D28D9" stroke-width="2.4" marker-end="url(#arrow-lru)" stroke-linecap="round"/>
+<rect x="64.0" y="330.5" width="664.0" height="111.0" rx="14.0" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.3"/>
+<rect x="67.0" y="344.5" width="5.0" height="83.0" rx="2.5" fill="#D97706"/>
+<circle cx="97.0" cy="361.5" r="13.0" fill="#D97706"/>
+<text x="97.0" y="366.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
+<text x="118.0" y="367.5" font-size="18" fill="#78350F" font-weight="700" text-anchor="start">命中了吗？</text>
+<text x="118.0" y="392.5" font-size="14.5" fill="#15803D" font-weight="700" text-anchor="start">是</text>
+<text x="139.0" y="392.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">把节点移到链表头（最近使用）→ 返回 value。</text>
+<text x="118.0" y="415.0" font-size="14.5" fill="#DC2626" font-weight="700" text-anchor="start">否</text>
+<text x="139.0" y="415.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">返回 null；不改变任何顺序。</text>
+<line x1="396.0" y1="441.5" x2="396.0" y2="467.5" stroke="#6D28D9" stroke-width="2.4" marker-end="url(#arrow-lru)" stroke-linecap="round"/>
+<rect x="64.0" y="469.5" width="664.0" height="88.5" rx="14.0" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1.3"/>
+<rect x="67.0" y="483.5" width="5.0" height="60.5" rx="2.5" fill="#6D28D9"/>
+<circle cx="97.0" cy="500.5" r="13.0" fill="#6D28D9"/>
+<text x="97.0" y="505.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
+<text x="118.0" y="506.5" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">put(key, value)</text>
+<text x="118.0" y="531.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">写入路径：先看 key 是否已存在。</text>
+<line x1="396.0" y1="558.0" x2="396.0" y2="584.0" stroke="#6D28D9" stroke-width="2.4" marker-end="url(#arrow-lru)" stroke-linecap="round"/>
+<rect x="64.0" y="586.0" width="664.0" height="111.0" rx="14.0" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.3"/>
+<rect x="67.0" y="600.0" width="5.0" height="83.0" rx="2.5" fill="#D97706"/>
+<circle cx="97.0" cy="617.0" r="13.0" fill="#D97706"/>
+<text x="97.0" y="622.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">4</text>
+<text x="118.0" y="623.0" font-size="18" fill="#78350F" font-weight="700" text-anchor="start">key 已存在？</text>
+<text x="118.0" y="648.0" font-size="14.5" fill="#15803D" font-weight="700" text-anchor="start">是</text>
+<text x="139.0" y="648.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">只更新 value + 移到链表头；容量不变。</text>
+<text x="118.0" y="670.5" font-size="14.5" fill="#DC2626" font-weight="700" text-anchor="start">否</text>
+<text x="139.0" y="670.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">进入容量判断。</text>
+<line x1="396.0" y1="697.0" x2="396.0" y2="723.0" stroke="#6D28D9" stroke-width="2.4" marker-end="url(#arrow-lru)" stroke-linecap="round"/>
+<rect x="64.0" y="725.0" width="664.0" height="111.0" rx="14.0" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.3"/>
+<rect x="67.0" y="739.0" width="5.0" height="83.0" rx="2.5" fill="#D97706"/>
+<circle cx="97.0" cy="756.0" r="13.0" fill="#D97706"/>
+<text x="97.0" y="761.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">5</text>
+<text x="118.0" y="762.0" font-size="18" fill="#78350F" font-weight="700" text-anchor="start">size == capacity？</text>
+<text x="118.0" y="787.0" font-size="14.5" fill="#15803D" font-weight="700" text-anchor="start">是</text>
+<text x="139.0" y="787.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">删除链表尾节点（最久未使用），并从 map 移除。</text>
+<text x="118.0" y="809.5" font-size="14.5" fill="#DC2626" font-weight="700" text-anchor="start">否</text>
+<text x="139.0" y="809.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">无需淘汰。</text>
+<line x1="396.0" y1="836.0" x2="396.0" y2="862.0" stroke="#6D28D9" stroke-width="2.4" marker-end="url(#arrow-lru)" stroke-linecap="round"/>
+<rect x="64.0" y="864.0" width="664.0" height="88.5" rx="14.0" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1.3"/>
+<rect x="67.0" y="878.0" width="5.0" height="60.5" rx="2.5" fill="#16A34A"/>
+<circle cx="97.0" cy="895.0" r="13.0" fill="#16A34A"/>
+<text x="97.0" y="900.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">6</text>
+<text x="118.0" y="901.0" font-size="18" fill="#14532D" font-weight="700" text-anchor="start">插入新节点到链表头 + 写入 map</text>
+<text x="118.0" y="926.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">新节点永远是最近使用；size 加 1。</text>
+<rect x="756.0" y="214.0" width="460.0" height="738.5" rx="20.0" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1.3"/>
+<text x="778.0" y="250.0" font-size="15.5" fill="#4C1D95" font-weight="700" text-anchor="start">一眼看懂</text>
+<text x="778.0" y="273.0" font-size="12.5" fill="#64748B" font-weight="400" text-anchor="start">容量 = 2：put A → put B → get A → put C</text>
+<text x="778.0" y="317.0" font-size="12.5" fill="#64748B" font-weight="700" text-anchor="start">get A 之后：A 刚被访问，移到头</text>
+<text x="830.0" y="341.0" font-size="11" fill="#6D28D9" font-weight="700" text-anchor="start">head（最近使用）</text>
+<text x="1082.0" y="341.0" font-size="11" fill="#64748B" font-weight="700" text-anchor="end">tail（最久未使用）</text>
+<rect x="830.0" y="347.0" width="104.0" height="56.0" rx="12.0" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.3"/>
+<text x="882.0" y="373.0" font-size="15.5" fill="#0F172A" font-weight="700" text-anchor="middle">A</text>
+<text x="882.0" y="392.0" font-size="11" fill="#64748B" font-weight="400" text-anchor="middle">value=1</text>
+<line x1="937.0" y1="365.0" x2="975.0" y2="365.0" stroke="#6D28D9" stroke-width="1.8" marker-end="url(#arrow-lru)" stroke-linecap="round"/>
+<line x1="975.0" y1="387.0" x2="937.0" y2="387.0" stroke="#6D28D9" stroke-width="1.8" marker-end="url(#arrow-lru)" stroke-linecap="round"/>
+<rect x="978.0" y="347.0" width="104.0" height="56.0" rx="12.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3"/>
+<text x="1030.0" y="373.0" font-size="15.5" fill="#0F172A" font-weight="700" text-anchor="middle">B</text>
+<text x="1030.0" y="392.0" font-size="11" fill="#64748B" font-weight="400" text-anchor="middle">value=2</text>
+<text x="778.0" y="437.0" font-size="12.5" fill="#64748B" font-weight="700" text-anchor="start">put C（已满）：tail B 被淘汰</text>
+<text x="830.0" y="461.0" font-size="11" fill="#6D28D9" font-weight="700" text-anchor="start">head</text>
+<text x="1082.0" y="461.0" font-size="11" fill="#64748B" font-weight="700" text-anchor="end">tail</text>
+<rect x="830.0" y="467.0" width="104.0" height="56.0" rx="12.0" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.3"/>
+<text x="882.0" y="493.0" font-size="15.5" fill="#0F172A" font-weight="700" text-anchor="middle">C</text>
+<text x="882.0" y="512.0" font-size="11" fill="#64748B" font-weight="400" text-anchor="middle">value=3</text>
+<line x1="937.0" y1="485.0" x2="975.0" y2="485.0" stroke="#6D28D9" stroke-width="1.8" marker-end="url(#arrow-lru)" stroke-linecap="round"/>
+<line x1="975.0" y1="507.0" x2="937.0" y2="507.0" stroke="#6D28D9" stroke-width="1.8" marker-end="url(#arrow-lru)" stroke-linecap="round"/>
+<rect x="978.0" y="467.0" width="104.0" height="56.0" rx="12.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3"/>
+<text x="1030.0" y="493.0" font-size="15.5" fill="#0F172A" font-weight="700" text-anchor="middle">A</text>
+<text x="1030.0" y="512.0" font-size="11" fill="#64748B" font-weight="400" text-anchor="middle">value=1</text>
+<text x="1094.0" y="493.0" font-size="13" fill="#DC2626" font-weight="700" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">B ✕</text>
+<text x="1094.0" y="511.0" font-size="10.5" fill="#DC2626" font-weight="400" text-anchor="start">已从 map 移除</text>
+<rect x="778.0" y="545.0" width="416.0" height="122.0" rx="12.0" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="1.2"/>
+<text x="792.0" y="571.0" font-size="12.5" fill="#4C1D95" font-weight="700" text-anchor="start">为什么 get 也要移动？</text>
+<text x="792.0" y="595.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start">· LRU 看的是“最近被访问”，不只是“最近被写入”。</text>
+<text x="792.0" y="615.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start">· put 已存在的 key：只更新 value + 移到头，不能误增容量。</text>
+<text x="792.0" y="635.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start">· 容量为 1 也成立：先删尾（旧节点）再插头。</text>
+<rect x="778.0" y="683.0" width="416.0" height="122.0" rx="12.0" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="1.2"/>
+<text x="792.0" y="709.0" font-size="12.5" fill="#4C1D95" font-weight="700" text-anchor="start">复杂度与约定</text>
+<text x="792.0" y="733.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start">· O(1)：HashMap 定位 + 双向链表摘挂；题目要求不用</text>
+<text x="792.0" y="751.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start">LinkedHashMap。</text>
+<text x="792.0" y="771.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start">· remove(key) 返回被移除的 value；clear() 清空；capacity() 保持不变。</text>
+<text x="792.0" y="791.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start">· 本练习不要求线程安全；生产上加锁会抢同一个链表头，分段锁也不完</text>
+<text x="792.0" y="809.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start">全等价于全局 LRU。</text>
+<line x1="64" y1="988.5" x2="1216" y2="988.5" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="64.0" y="1016.5" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="start">对应实现：cache/LruCache.java（骨架待手撕）· 验收：LruCacheTest</text>
+<text x="1216.0" y="1016.5" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="end">后端常考 · 场景手册</text>
+</g>
+</svg>

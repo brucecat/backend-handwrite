@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 923.5" width="1280" height="923.5" role="img" aria-labelledby="doc-title doc-desc" xml:lang="zh-CN">
+<title id="doc-title">场景 03 · 滑动窗口计数：用两格计数器估算</title>
+<desc id="doc-desc">SCENARIO 03  ·  RATE LIMITER：场景 03 · 滑动窗口计数：用两格计数器估算。上一窗按「仍与当前窗重叠的比例」折算，再加当前窗计数。只用两个计数器，O(1) 内存，换来近似。</desc>
+<defs>
+<marker id="arrow-rl" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1D4ED8"/></marker>
+<marker id="arrow-gray" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94A3B8"/></marker>
+<marker id="arrow-red" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#DC2626"/></marker>
+<linearGradient id="panel-top-rl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1D4ED8" stop-opacity="0.10"/><stop offset="1" stop-color="#1D4ED8" stop-opacity="0"/></linearGradient>
+</defs>
+<g font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC','Segoe UI',sans-serif">
+<rect width="1280" height="923.5" fill="#F1F5F9"/>
+<circle cx="1210" cy="40" r="150" fill="#1D4ED8" opacity="0.05"/>
+<circle cx="40" cy="893.5" r="130" fill="#94A3B8" opacity="0.045"/>
+<rect x="26" y="20" width="1228" height="883.5" rx="28" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+<text x="64.0" y="66.0" font-size="12.5" fill="#1D4ED8" font-weight="700" text-anchor="start" letter-spacing="1.8">SCENARIO 03  ·  RATE LIMITER</text>
+<rect x="1144.0" y="44" width="72.0" height="32" rx="16" fill="#1D4ED8"/>
+<text x="1180.0" y="64.7" font-size="13.5" fill="#FFFFFF" font-weight="700" text-anchor="middle">限流器</text>
+<text x="64.0" y="112.0" font-size="32" fill="#0F172A" font-weight="700" text-anchor="start">场景 03 · 滑动窗口计数：用两格计数器估算</text>
+<text x="64.0" y="170.0" font-size="15" fill="#475569" font-weight="400" text-anchor="start">上一窗按「仍与当前窗重叠的比例」折算，再加当前窗计数。只用两个计数器，O(1) 内存，换来近似。</text>
+<rect x="64" y="194" width="52" height="4" rx="2" fill="#1D4ED8"/>
+<rect x="64" y="194" width="1152" height="4" rx="2" fill="url(#panel-top-rl)"/>
+<rect x="64.0" y="214.0" width="664.0" height="88.5" rx="14.0" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.3"/>
+<rect x="67.0" y="228.0" width="5.0" height="60.5" rx="2.5" fill="#1D4ED8"/>
+<circle cx="97.0" cy="245.0" r="13.0" fill="#1D4ED8"/>
+<text x="97.0" y="250.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+<text x="118.0" y="251.0" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">请求到达，读取 now</text>
+<text x="118.0" y="276.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">注入时钟非递减；回拨 → IllegalStateException。</text>
+<line x1="396.0" y1="302.5" x2="396.0" y2="332.5" stroke="#1D4ED8" stroke-width="2.4" marker-end="url(#arrow-rl)" stroke-linecap="round"/>
+<rect x="64.0" y="334.5" width="664.0" height="88.5" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.3"/>
+<rect x="67.0" y="348.5" width="5.0" height="60.5" rx="2.5" fill="#1D4ED8"/>
+<circle cx="97.0" cy="365.5" r="13.0" fill="#1D4ED8"/>
+<text x="97.0" y="370.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
+<text x="118.0" y="371.5" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">算窗口编号与已过时间</text>
+<text x="118.0" y="396.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">cur = floorDiv(now, windowMillis)；elapsed = floorMod(now, windowMillis)。</text>
+<line x1="396.0" y1="423.0" x2="396.0" y2="453.0" stroke="#1D4ED8" stroke-width="2.4" marker-end="url(#arrow-rl)" stroke-linecap="round"/>
+<rect x="64.0" y="455.0" width="664.0" height="111.0" rx="14.0" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.3"/>
+<rect x="67.0" y="469.0" width="5.0" height="83.0" rx="2.5" fill="#D97706"/>
+<circle cx="97.0" cy="486.0" r="13.0" fill="#D97706"/>
+<text x="97.0" y="491.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
+<text x="118.0" y="492.0" font-size="18" fill="#78350F" font-weight="700" text-anchor="start">窗口切换了吗？</text>
+<text x="118.0" y="517.0" font-size="14.5" fill="#15803D" font-weight="700" text-anchor="start">是</text>
+<text x="139.0" y="517.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">prevCount = curCount；curCount = 0；若跨了多个窗，prevCount 也要清 0。</text>
+<text x="118.0" y="539.5" font-size="14.5" fill="#DC2626" font-weight="700" text-anchor="start">否</text>
+<text x="139.0" y="539.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">沿用 prevCount 与 curCount。</text>
+<line x1="396.0" y1="566.0" x2="396.0" y2="596.0" stroke="#1D4ED8" stroke-width="2.4" marker-end="url(#arrow-rl)" stroke-linecap="round"/>
+<rect x="64.0" y="598.0" width="664.0" height="88.5" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.3"/>
+<rect x="67.0" y="612.0" width="5.0" height="60.5" rx="2.5" fill="#1D4ED8"/>
+<circle cx="97.0" cy="629.0" r="13.0" fill="#1D4ED8"/>
+<text x="97.0" y="634.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">4</text>
+<text x="118.0" y="635.0" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">估算当前窗口内的用量</text>
+<text x="118.0" y="660.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">estimated = curCount + prevCount × (1 − elapsed / windowMillis)。</text>
+<line x1="396.0" y1="686.5" x2="396.0" y2="716.5" stroke="#1D4ED8" stroke-width="2.4" marker-end="url(#arrow-rl)" stroke-linecap="round"/>
+<rect x="64.0" y="718.5" width="664.0" height="111.0" rx="14.0" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.3"/>
+<rect x="67.0" y="732.5" width="5.0" height="83.0" rx="2.5" fill="#D97706"/>
+<circle cx="97.0" cy="749.5" r="13.0" fill="#D97706"/>
+<text x="97.0" y="754.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">5</text>
+<text x="118.0" y="755.5" font-size="18" fill="#78350F" font-weight="700" text-anchor="start">estimated + permits ≤ limit？</text>
+<text x="118.0" y="780.5" font-size="14.5" fill="#15803D" font-weight="700" text-anchor="start">是</text>
+<text x="139.0" y="780.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">curCount += permits → 放行。</text>
+<text x="118.0" y="803.0" font-size="14.5" fill="#DC2626" font-weight="700" text-anchor="start">否</text>
+<text x="139.0" y="803.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">拒绝，不扣当前窗额度。</text>
+<rect x="756.0" y="214.0" width="460.0" height="610.0" rx="20.0" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.3"/>
+<text x="778.0" y="250.0" font-size="15.5" fill="#1E3A8A" font-weight="700" text-anchor="start">一眼看懂</text>
+<text x="778.0" y="273.0" font-size="12.5" fill="#64748B" font-weight="400" text-anchor="start">当前走过 30% → 上一窗还有 70% 与当前窗重叠</text>
+<rect x="778.0" y="325.0" width="192.0" height="106.0" rx="14.0" fill="#FFF7ED" stroke="#FDE68A" stroke-width="1.3"/>
+<text x="794.0" y="351.0" font-size="12.5" fill="#64748B" font-weight="700" text-anchor="start">上一窗 prevCount</text>
+<text x="874.0" y="403.0" font-size="46" fill="#B45309" font-weight="700" text-anchor="middle">5</text>
+<rect x="990.0" y="325.0" width="192.0" height="106.0" rx="14.0" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1.3"/>
+<text x="1006.0" y="351.0" font-size="12.5" fill="#64748B" font-weight="700" text-anchor="start">当前窗 curCount</text>
+<text x="1086.0" y="403.0" font-size="46" fill="#0F766E" font-weight="700" text-anchor="middle">3</text>
+<rect x="778.0" y="463.0" width="291.0" height="9.0" rx="4.5" fill="#F59E0B"/>
+<rect x="1069.0" y="463.0" width="125.0" height="9.0" rx="4.5" fill="#14B8A6"/>
+<text x="923.0" y="493.0" font-size="12.5" fill="#92400E" font-weight="700" text-anchor="middle">70% overlap</text>
+<text x="1131.0" y="493.0" font-size="12.5" fill="#1E3A8A" font-weight="700" text-anchor="middle">30% elapsed</text>
+<text x="986.0" y="537.0" font-size="12.5" fill="#64748B" font-weight="400" text-anchor="middle" font-family="'Cascadia Mono','Consolas','Courier New',monospace">curCount + prevCount × 重叠比例</text>
+<text x="986.0" y="583.0" font-size="27" fill="#0F172A" font-weight="700" text-anchor="middle" font-family="'Cascadia Mono','Consolas','Courier New',monospace">3 + 5 × 0.7 = 6.5</text>
+<text x="986.0" y="615.0" font-size="12" fill="#64748B" font-weight="400" text-anchor="middle">估算值 → 与 limit 比较（别四舍五入）</text>
+<rect x="778.0" y="641.0" width="416.0" height="118.0" rx="12.0" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.2"/>
+<text x="792.0" y="667.0" font-size="12.5" fill="#92400E" font-weight="700" text-anchor="start">易错点</text>
+<text x="792.0" y="691.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start">· 跨过多个窗口时要清空 prevCount，只保留相邻两窗。</text>
+<text x="792.0" y="711.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start">· 这是近似：假设上一窗的请求均匀分布；要严格精确请用滑动日志。</text>
+<text x="792.0" y="731.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start">· 内存 O(1)、边界比固定窗口平滑，但极端边界仍可能放过短暂突发。</text>
+<line x1="64" y1="865.5" x2="1216" y2="865.5" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="64.0" y="893.5" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="start">场景扩展 · 图中「滑动窗口计数」· 本仓库暂无对应手写类（现有 SlidingWindowRateLimiter 是日志版）</text>
+<text x="1216.0" y="893.5" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="end">后端常考 · 场景手册</text>
+</g>
+</svg>
