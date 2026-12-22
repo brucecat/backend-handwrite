@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 994.0" width="1280" height="994.0" role="img" aria-labelledby="doc-title doc-desc" xml:lang="zh-CN">
+<title id="doc-title">有界阻塞队列：一把锁 + 两个条件变量</title>
+<desc id="doc-desc">TOPIC 08  ·  BLOCKING QUEUE：有界阻塞队列：一把锁 + 两个条件变量。notFull / notEmpty 两个 Condition；等待必须放在 while 循环里；shutdown 后入队拒收，已有元素仍可取完。</desc>
+<defs>
+<marker id="arrow-queue" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#BE123C"/></marker>
+<marker id="arrow-gray" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94A3B8"/></marker>
+<marker id="arrow-red" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#DC2626"/></marker>
+<linearGradient id="panel-top-queue" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#BE123C" stop-opacity="0.10"/><stop offset="1" stop-color="#BE123C" stop-opacity="0"/></linearGradient>
+</defs>
+<g font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC','Segoe UI',sans-serif">
+<rect width="1280" height="994.0" fill="#F1F5F9"/>
+<circle cx="1210" cy="40" r="150" fill="#BE123C" opacity="0.05"/>
+<circle cx="40" cy="964.0" r="130" fill="#94A3B8" opacity="0.045"/>
+<rect x="26" y="20" width="1228" height="954.0" rx="28" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+<text x="64.0" y="66.0" font-size="12.5" fill="#BE123C" font-weight="700" text-anchor="start" letter-spacing="1.8">TOPIC 08  ·  BLOCKING QUEUE</text>
+<rect x="1102.0" y="44" width="114.0" height="32" rx="16" fill="#BE123C"/>
+<text x="1159.0" y="64.7" font-size="13.5" fill="#FFFFFF" font-weight="700" text-anchor="middle">有界阻塞队列</text>
+<text x="64.0" y="112.0" font-size="32" fill="#0F172A" font-weight="700" text-anchor="start">有界阻塞队列：一把锁 + 两个条件变量</text>
+<text x="64.0" y="170.0" font-size="15" fill="#475569" font-weight="400" text-anchor="start">notFull / notEmpty 两个 Condition；等待必须放在 while 循环里；shutdown 后入队拒收，已有元素仍可取完。</text>
+<rect x="64" y="194" width="52" height="4" rx="2" fill="#BE123C"/>
+<rect x="64" y="194" width="1152" height="4" rx="2" fill="url(#panel-top-queue)"/>
+<rect x="64.0" y="214.0" width="664.0" height="88.5" rx="14.0" fill="#FFF1F2" stroke="#FECDD3" stroke-width="1.3"/>
+<rect x="67.0" y="228.0" width="5.0" height="60.5" rx="2.5" fill="#BE123C"/>
+<circle cx="97.0" cy="245.0" r="13.0" fill="#BE123C"/>
+<text x="97.0" y="250.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+<text x="118.0" y="251.0" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">put(item)</text>
+<text x="118.0" y="276.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">获取 lock；item 为 null → NPE；已 shutdown → IllegalStateException。</text>
+<line x1="396.0" y1="302.5" x2="396.0" y2="322.5" stroke="#BE123C" stroke-width="2.4" marker-end="url(#arrow-queue)" stroke-linecap="round"/>
+<rect x="64.0" y="324.5" width="664.0" height="111.0" rx="14.0" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.3"/>
+<rect x="67.0" y="338.5" width="5.0" height="83.0" rx="2.5" fill="#D97706"/>
+<circle cx="97.0" cy="355.5" r="13.0" fill="#D97706"/>
+<text x="97.0" y="360.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
+<text x="118.0" y="361.5" font-size="18" fill="#78350F" font-weight="700" text-anchor="start">队列满了吗（count == capacity）？</text>
+<text x="118.0" y="386.5" font-size="14.5" fill="#15803D" font-weight="700" text-anchor="start">是</text>
+<text x="139.0" y="386.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">while 条件仍成立 → notFull.await()；被唤醒后重新检查条件。</text>
+<text x="118.0" y="409.0" font-size="14.5" fill="#DC2626" font-weight="700" text-anchor="start">否</text>
+<text x="139.0" y="409.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">入队尾；count++；notEmpty.signal()；释放锁。</text>
+<line x1="396.0" y1="435.5" x2="396.0" y2="455.5" stroke="#BE123C" stroke-width="2.4" marker-end="url(#arrow-queue)" stroke-linecap="round"/>
+<rect x="64.0" y="457.5" width="664.0" height="88.5" rx="14.0" fill="#FFF1F2" stroke="#FECDD3" stroke-width="1.3"/>
+<rect x="67.0" y="471.5" width="5.0" height="60.5" rx="2.5" fill="#BE123C"/>
+<circle cx="97.0" cy="488.5" r="13.0" fill="#BE123C"/>
+<text x="97.0" y="493.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
+<text x="118.0" y="494.5" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">take()</text>
+<text x="118.0" y="519.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">获取 lock；队列为空 → while (count == 0) notEmpty.await()。</text>
+<line x1="396.0" y1="546.0" x2="396.0" y2="566.0" stroke="#BE123C" stroke-width="2.4" marker-end="url(#arrow-queue)" stroke-linecap="round"/>
+<rect x="64.0" y="568.0" width="664.0" height="88.5" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.3"/>
+<rect x="67.0" y="582.0" width="5.0" height="60.5" rx="2.5" fill="#BE123C"/>
+<circle cx="97.0" cy="599.0" r="13.0" fill="#BE123C"/>
+<text x="97.0" y="604.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">4</text>
+<text x="118.0" y="605.0" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">出队并唤醒生产者</text>
+<text x="118.0" y="630.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">取队头（FIFO）；count--；notFull.signal()；释放锁。</text>
+<line x1="396.0" y1="656.5" x2="396.0" y2="676.5" stroke="#BE123C" stroke-width="2.4" marker-end="url(#arrow-queue)" stroke-linecap="round"/>
+<rect x="64.0" y="678.5" width="664.0" height="88.5" rx="14.0" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.3"/>
+<rect x="67.0" y="692.5" width="5.0" height="60.5" rx="2.5" fill="#94A3B8"/>
+<circle cx="97.0" cy="709.5" r="13.0" fill="#94A3B8"/>
+<text x="97.0" y="714.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">5</text>
+<text x="118.0" y="715.5" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">带超时的 offer / poll</text>
+<text x="118.0" y="740.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">循环 awaitNanos(remaining)：每次醒来重算剩余时间；超时返回 false / null。</text>
+<line x1="396.0" y1="767.0" x2="396.0" y2="787.0" stroke="#BE123C" stroke-width="2.4" marker-end="url(#arrow-queue)" stroke-linecap="round"/>
+<rect x="64.0" y="789.0" width="664.0" height="111.0" rx="14.0" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.3"/>
+<rect x="67.0" y="803.0" width="5.0" height="83.0" rx="2.5" fill="#94A3B8"/>
+<circle cx="97.0" cy="820.0" r="13.0" fill="#94A3B8"/>
+<text x="97.0" y="825.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">6</text>
+<text x="118.0" y="826.0" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">shutdown 语义</text>
+<text x="118.0" y="851.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">offer→false、put→IllegalStateException；已入队元素仍可 take/poll 取完；</text>
+<text x="118.0" y="873.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">shutdown 幂等。</text>
+<rect x="756.0" y="214.0" width="460.0" height="686.0" rx="20.0" fill="#FFF1F2" stroke="#FECDD3" stroke-width="1.3"/>
+<text x="778.0" y="250.0" font-size="15.5" fill="#881337" font-weight="700" text-anchor="start">一眼看懂</text>
+<text x="778.0" y="273.0" font-size="12.5" fill="#64748B" font-weight="400" text-anchor="start">capacity=2 时，put / take 如何互相唤醒</text>
+<text x="778.0" y="317.0" font-size="12" fill="#64748B" font-weight="700" text-anchor="start">put 1、put 2 后：队列满 [1, 2]</text>
+<rect x="778.0" y="329.0" width="46.0" height="34.0" rx="8.0" fill="#FFE4E6" stroke="#BE123C" stroke-width="1.1"/>
+<text x="801.0" y="351.0" font-size="14" fill="#0F172A" font-weight="700" text-anchor="middle" font-family="'Cascadia Mono','Consolas','Courier New',monospace">1</text>
+<rect x="834.0" y="329.0" width="46.0" height="34.0" rx="8.0" fill="#FFE4E6" stroke="#BE123C" stroke-width="1.1"/>
+<text x="857.0" y="351.0" font-size="14" fill="#0F172A" font-weight="700" text-anchor="middle" font-family="'Cascadia Mono','Consolas','Courier New',monospace">2</text>
+<line x1="902.0" y1="346.0" x2="942.0" y2="346.0" stroke="#BE123C" stroke-width="2" marker-end="url(#arrow-queue)" stroke-linecap="round"/>
+<text x="952.0" y="342.0" font-size="12" fill="#991B1B" font-weight="700" text-anchor="start">put(3) 在 notFull 上阻塞</text>
+<text x="952.0" y="361.0" font-size="11" fill="#64748B" font-weight="400" text-anchor="start">队列仍为 [1,2]，生产者等待</text>
+<text x="778.0" y="395.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start">take() 取走 1 → notFull.signal() → 生产者醒来 → 入队 3</text>
+<text x="778.0" y="421.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start">队列变成 [2, 3]；take() 的空队列等待同理（notEmpty）</text>
+<rect x="778.0" y="445.0" width="416.0" height="229.0" rx="14.0" fill="#FFFFFF" stroke="#FECDD3" stroke-width="1.2"/>
+<text x="794.0" y="473.0" font-size="13" fill="#881337" font-weight="700" text-anchor="start">为什么必须 while + 两类 Condition</text>
+<text x="794.0" y="498.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">· 虚假唤醒、或多个线程争抢同一个条件时，醒来后条件可能又变了 →</text>
+<text x="794.0" y="517.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">必须 while 重新检查。</text>
+<text x="794.0" y="543.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">· notFull 只唤醒生产者、notEmpty 只唤醒消费者；只有一个 Condition</text>
+<text x="794.0" y="562.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">会导致无关线程被一起唤醒（惊群）。</text>
+<text x="794.0" y="588.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">· timeout 版本：awaitNanos 返回剩余等待时间，循环中用 while 与重</text>
+<text x="794.0" y="607.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">新计算的剩余时间继续等。</text>
+<text x="794.0" y="633.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">· 中断：await 抛 InterruptedException 时中断标记被清除；锁要在</text>
+<text x="794.0" y="652.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">finally 中释放。</text>
+<line x1="64" y1="936.0" x2="1216" y2="936.0" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="64.0" y="964.0" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="start">对应题型：queue/BoundedBlockingQueue.java（TODO 骨架）· 验收：BoundedBlockingQueueTest</text>
+<text x="1216.0" y="964.0" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="end">后端常考 · 场景手册</text>
+</g>
+</svg>

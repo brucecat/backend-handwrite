@@ -91,7 +91,7 @@
 <text x="792.0" y="711.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start">漏桶先排队再恒速流出，会增加延迟；令牌桶攒够令牌立刻放行，允许容</text>
 <text x="792.0" y="729.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start">量范围内的突发。</text>
 <line x1="64" y1="860" x2="1216" y2="860" stroke="#E2E8F0" stroke-width="1.2"/>
-<text x="64.0" y="888.0" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="start">场景扩展 · 图中「漏桶 Leaky Bucket」· 本仓库暂无对应手写类</text>
+<text x="64.0" y="888.0" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="start">对应题型：ratelimit/LeakyBucketRateLimiter.java（02-D，TODO 骨架）· 图中为队列版，题型为水位/计量版</text>
 <text x="1216.0" y="888.0" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="end">后端常考 · 场景手册</text>
 </g>
 </svg>

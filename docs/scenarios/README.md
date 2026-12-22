@@ -3,6 +3,8 @@
 > 把题目放回真实场景里读懂：每个场景一页，先看流程图，再对照代码、走一遍数字、记住边界与追问。
 >
 > 覆盖 **3 个专题、13 个场景**；每个场景配一张独立 SVG 流程图，放在 [`docs/diagrams/`](../diagrams/)，GitHub 与本地都能直接打开放大。
+>
+> 9 大专题的核心算法流程图（未实现和已实现的题都有）统一放在根 [README](../../README.md) 的「算法流程图」章节。
 
 ## 这本手册解决什么问题
 
@@ -30,12 +32,12 @@
 | --- | --- | --- |
 | [01 固定窗口计数：简单，但卡在窗口边界](ratelimit/01-fixed-window.md) | 每窗独立计数，时间轴整除切窗；边界会突刺 | [`FixedWindowRateLimiter`](../../src/main/java/com/backend/essentials/ratelimit/FixedWindowRateLimiter.java)（已有，待手撕） |
 | [02 滑动窗口日志：每个许可留一个时间戳](ratelimit/02-sliding-window-log.md) | 先清理过期、再比较、再记录；任意窗口精确 | [`SlidingWindowRateLimiter`](../../src/main/java/com/backend/essentials/ratelimit/SlidingWindowRateLimiter.java)（已有，待手撕） |
-| [03 滑动窗口计数：用两格计数器估算](ratelimit/03-sliding-window-counter.md) | 当前窗 + 上一窗 × 重叠比例；O(1) 近似 | 场景扩展（暂无对应手写类） |
-| [04 漏桶：请求排队，按固定速率流出](ratelimit/04-leaky-bucket.md) | FIFO 队列容量 B、流出速率 r；队满拒绝 | 场景扩展（暂无对应手写类） |
+| [03 滑动窗口计数：用两格计数器估算](ratelimit/03-sliding-window-counter.md) | 当前窗 + 上一窗 × 重叠比例；O(1) 近似 | [`SlidingWindowCounterRateLimiter`](../../src/main/java/com/backend/essentials/ratelimit/SlidingWindowCounterRateLimiter.java)（新增题型 02-E，待手撕） |
+| [04 漏桶：请求排队，按固定速率流出](ratelimit/04-leaky-bucket.md) | FIFO 队列容量 B、流出速率 r；队满拒绝 | [`LeakyBucketRateLimiter`](../../src/main/java/com/backend/essentials/ratelimit/LeakyBucketRateLimiter.java)（新增题型 02-D，水位版，待手撕） |
 | [05 令牌桶：按需补令牌，不用定时器](ratelimit/05-token-bucket.md) | 保存 tokens 与 last，到达时按 elapsed × rate 补 | [`TokenBucketRateLimiter`](../../src/main/java/com/backend/essentials/ratelimit/TokenBucketRateLimiter.java)（已有，待手撕） |
 | [06 限流算法怎么选：先问你要什么形状的流量](ratelimit/06-algorithm-selection.md) | 精度 / 内存 / 突发 / 延迟四个维度的决策树 | [`RateLimiterTest`](../../src/test/java/com/backend/essentials/ratelimit/RateLimiterTest.java) |
 
-**去重说明**：你图里的固定窗口、滑动窗口日志、令牌桶三个算法，仓库已有题目（02-A / 02-B / 02-C），本手册不重复建题，只补场景页和流程图；**漏桶、滑动窗口计数**此前没有，补充为场景页（不代写 Java 实现）。特别提醒：仓库的 `SlidingWindowRateLimiter` 是**滑动窗口日志**，不是图中的滑动窗口计数。
+**去重说明**：你图里的固定窗口、滑动窗口日志、令牌桶三个算法，仓库已有题目（02-A / 02-B / 02-C），本手册不重复建题，只补场景页和流程图；**漏桶、滑动窗口计数**此前没有，现已补为新增题型（02-D / 02-E：TODO 骨架 + Javadoc 契约 + 验收测试，实现仍留给手撕），场景页同步解析。特别提醒：仓库的 `SlidingWindowRateLimiter` 是**滑动窗口日志**，不是图中的滑动窗口计数；`LeakyBucketRateLimiter` 的题型采用水位/计量版，不是图中的 FIFO 排队版。
 
 专题导读与契约速览：[限流器场景手册](ratelimit/README.md)。
 
@@ -57,7 +59,7 @@
 
 ## 约定与边界
 
-- 本手册是**场景解析**，不替代实现与测试；新场景（漏桶、滑动窗口计数、LRU + TTL）**没有新增 Java 骨架或参考答案**，仍遵守「核心实现由你手撕」的规则。
+- 本手册是**场景解析**，不替代实现与测试；漏桶、滑动窗口计数已补 TODO 骨架、Javadoc 契约与验收测试，但**没有提供实现或参考答案**；LRU + TTL 仍只有场景解析，未新增手写类。核心实现统一由你手撕。
 - 所有实测数字来自本机 Java 21 / Maven 3.9 上实跑对应 `main` 的输出，或直接取自 `src/test` 的夹具；换机器、换 key 集合会有采样波动。
 - 评测与面试请以 **Javadoc 契约 + 验收测试** 为准；流程图是理解工具，不是规范文本。
 - 流程图 SVG 为纯文本、无外部依赖，字体使用系统中文字体回退；如修改，保留 `viewBox` 即可继续缩放。

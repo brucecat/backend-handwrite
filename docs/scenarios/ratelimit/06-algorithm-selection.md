@@ -45,8 +45,8 @@
 
 ## 仓库现状（避免重复造题）
 
-- 已有手写类：`FixedWindowRateLimiter`、`SlidingWindowRateLimiter`（日志版）、`TokenBucketRateLimiter`；均以 `TODO` 占位，验收测试 [`RateLimiterTest`](../../../src/test/java/com/backend/essentials/ratelimit/RateLimiterTest.java) 当前会按预期失败，等你实现后转绿。
-- 暂无手写类：漏桶、滑动窗口计数。本手册只补场景与流程图，不代写实现；如果想练手，可先照 [03](03-sliding-window-counter.md) / [04](04-leaky-bucket.md) 的「契约设计建议」自己写接口与测试。
+- 已有手写类：`FixedWindowRateLimiter`（02-A）、`SlidingWindowRateLimiter`（02-B，日志版）、`TokenBucketRateLimiter`（02-C）、[`LeakyBucketRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/LeakyBucketRateLimiter.java)（02-D，水位版）、[`SlidingWindowCounterRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/SlidingWindowCounterRateLimiter.java)（02-E）；均以 `TODO` 占位，验收测试 [`RateLimiterTest`](../../../src/test/java/com/backend/essentials/ratelimit/RateLimiterTest.java) 当前会按预期失败，等你实现后转绿。
+- 漏桶场景页讲的是图中 FIFO 队列版，而 02-D 题型契约是水位 / 计量版；两者的区别与联系见 [04 漏桶](04-leaky-bucket.md)。滑动窗口计数与滑动窗口日志是两种不同算法，见 [03 滑动计数](03-sliding-window-counter.md) 的契约与对比表。
 
 ## 面试追问
 

@@ -9,7 +9,7 @@
 
 `后端常考` 把后端面试里最常被要求手写的组件拆成独立专题：
 
-- **9 大专题、11 个待实现类、3 个接口、53 条 JUnit 5 验收测试**
+- **9 大专题、13 个待实现类、3 个接口、57 条 JUnit 5 验收测试**
 - 每个类都带有 `TODO` 和 `UnsupportedOperationException`，**当前没有实现**
 - 每个专题都有明确的行为契约（Javadoc + 测试），你可以据此自己设计数据结构、并发控制与边界处理
 - 不依赖 Spring、Redis、Netty、Guava 等框架，只用 JDK 21 标准库 + JUnit
@@ -27,6 +27,8 @@
 | 02-A | 限流器 · 固定窗口 | [`FixedWindowRateLimiter`](src/main/java/com/backend/essentials/ratelimit/FixedWindowRateLimiter.java)、[`RateLimiter`](src/main/java/com/backend/essentials/ratelimit/RateLimiter.java) | ★★ | [`RateLimiterTest`](src/test/java/com/backend/essentials/ratelimit/RateLimiterTest.java) | [ ] |
 | 02-B | 限流器 · 滑动窗口日志 | [`SlidingWindowRateLimiter`](src/main/java/com/backend/essentials/ratelimit/SlidingWindowRateLimiter.java) | ★★★ | 同上 | [ ] |
 | 02-C | 限流器 · 令牌桶 | [`TokenBucketRateLimiter`](src/main/java/com/backend/essentials/ratelimit/TokenBucketRateLimiter.java) | ★★★ | 同上 | [ ] |
+| 02-D | 限流器 · 漏桶（水位版） | [`LeakyBucketRateLimiter`](src/main/java/com/backend/essentials/ratelimit/LeakyBucketRateLimiter.java) | ★★ | 同上 | [ ] |
+| 02-E | 限流器 · 滑动窗口计数 | [`SlidingWindowCounterRateLimiter`](src/main/java/com/backend/essentials/ratelimit/SlidingWindowCounterRateLimiter.java) | ★★★ | 同上 | [ ] |
 | 03 | 自研有界线程池 | [`SimpleThreadPool`](src/main/java/com/backend/essentials/pool/SimpleThreadPool.java)、[`RejectedExecutionHandler`](src/main/java/com/backend/essentials/pool/RejectedExecutionHandler.java) | ★★★★★ | [`SimpleThreadPoolTest`](src/test/java/com/backend/essentials/pool/SimpleThreadPoolTest.java) | [ ] |
 | 04 | LRU 缓存（O(1)） | [`LruCache`](src/main/java/com/backend/essentials/cache/LruCache.java) | ★★ | [`LruCacheTest`](src/test/java/com/backend/essentials/cache/LruCacheTest.java) | [ ] |
 | 05 | LFU 缓存（O(1)） | [`LfuCache`](src/main/java/com/backend/essentials/cache/LfuCache.java) | ★★★★ | [`LfuCacheTest`](src/test/java/com/backend/essentials/cache/LfuCacheTest.java) | [ ] |
@@ -68,7 +70,139 @@ java -cp target/classes com.backend.essentials.consistenthash.ProductionWeighted
 | 02 限流器 | 固定窗口 / 滑动日志 / 滑动计数 / 漏桶 / 令牌桶 / 选型决策 | [限流器场景手册](docs/scenarios/ratelimit/README.md) |
 | 04 LRU | 基础 O(1) LRU / 带过期时间 TTL 的 LRU | [LRU 场景手册](docs/scenarios/cache/README.md) |
 
-> 图中已有的固定窗口、滑动窗口日志、令牌桶不重复建题；漏桶、滑动窗口计数、LRU + TTL 仅补充场景解析与流程图，不代写实现。
+> 图中已有的固定窗口、滑动窗口日志、令牌桶不重复建题；漏桶、滑动窗口计数已补为 TODO 题型（骨架 + 契约 + 验收测试，实现仍由你手撕）；LRU + TTL 仅补充场景解析与流程图。
+
+## 算法流程图
+
+> 覆盖 **9 大专题 / 13 个题型**；不管该题是 `TODO` 还是已实现，核心算法都画了流程图。每张图都对应源码里的 Javadoc 契约，点击图片可单独打开 SVG；更细的场景分析见 [场景手册总览](docs/scenarios/README.md)。
+
+### 01 一致性哈希
+
+<p align="center">
+  <a href="docs/diagrams/consistenthash/ch-01-key-affinity.svg"><img src="docs/diagrams/consistenthash/ch-01-key-affinity.svg" alt="一致性哈希：虚拟节点、顺时针选点与回绕" width="860"></a>
+</p>
+
+选点：`hash(key)` → 环上第一个 `>=` 的虚拟节点 → 找不到回绕 `firstKey()`；碰撞先加入者优先。源码：[`ConsistentHash`](src/main/java/com/backend/essentials/consistenthash/ConsistentHash.java)。
+
+**进阶：30 / 70 加权一致性哈希（扩展 Demo）**
+
+<p align="center">
+  <a href="docs/diagrams/consistenthash/ch-03-weighted-routing.svg"><img src="docs/diagrams/consistenthash/ch-03-weighted-routing.svg" alt="加权一致性哈希：区间划分、虚拟节点权重与反馈闭环" width="860"></a>
+</p>
+
+节点上下线迁移、哈希倾斜诊断、生产化换环等场景图见 [一致性哈希场景手册](docs/scenarios/consistenthash/README.md)。
+
+### 02 限流器
+
+#### 固定窗口计数（02-A）
+
+<p align="center">
+  <a href="docs/diagrams/ratelimit/rl-01-fixed-window.svg"><img src="docs/diagrams/ratelimit/rl-01-fixed-window.svg" alt="固定窗口计数流程图" width="860"></a>
+</p>
+
+时间轴整除切窗，每窗独立计数；`used + permits <= limit` 才放行，失败不扣额度。源码：[`FixedWindowRateLimiter`](src/main/java/com/backend/essentials/ratelimit/FixedWindowRateLimiter.java)。
+
+#### 滑动窗口日志（02-B）
+
+<p align="center">
+  <a href="docs/diagrams/ratelimit/rl-02-sliding-log.svg"><img src="docs/diagrams/ratelimit/rl-02-sliding-log.svg" alt="滑动窗口日志流程图" width="860"></a>
+</p>
+
+每个许可留一个时间戳：先淘汰 `<= now - window`，再比较 `size + permits <= limit`，最后才记录。源码：[`SlidingWindowRateLimiter`](src/main/java/com/backend/essentials/ratelimit/SlidingWindowRateLimiter.java)。
+
+#### 滑动窗口计数（02-E）
+
+<p align="center">
+  <a href="docs/diagrams/ratelimit/rl-03-sliding-counter.svg"><img src="docs/diagrams/ratelimit/rl-03-sliding-counter.svg" alt="滑动窗口计数流程图" width="860"></a>
+</p>
+
+两格计数器：`estimated = curCount + prevCount × (1 - elapsedFraction)`；跨多个空窗口时 `prevCount` 清零。源码：[`SlidingWindowCounterRateLimiter`](src/main/java/com/backend/essentials/ratelimit/SlidingWindowCounterRateLimiter.java)。
+
+#### 漏桶（水位版，02-D）
+
+<p align="center">
+  <a href="docs/diagrams/ratelimit/leaky-bucket-meter.svg"><img src="docs/diagrams/ratelimit/leaky-bucket-meter.svg" alt="漏桶水位版流程图" width="860"></a>
+</p>
+
+水位 `level` 初始 0；每满一个 `leakIntervalMillis` 漏 1 个并保留余数时间；`level + permits <= capacity` 才接住。源码：[`LeakyBucketRateLimiter`](src/main/java/com/backend/essentials/ratelimit/LeakyBucketRateLimiter.java)。图中 FIFO 队列版（流量整形）见 [场景 04 漏桶](docs/scenarios/ratelimit/04-leaky-bucket.md)。
+
+#### 令牌桶（02-C）
+
+<p align="center">
+  <a href="docs/diagrams/ratelimit/rl-05-token-bucket.svg"><img src="docs/diagrams/ratelimit/rl-05-token-bucket.svg" alt="令牌桶流程图" width="860"></a>
+</p>
+
+只保存 `tokens` 与 `last`；请求到达时按经过时间补令牌，`tokens < permits` 拒绝，否则扣减并放行。源码：[`TokenBucketRateLimiter`](src/main/java/com/backend/essentials/ratelimit/TokenBucketRateLimiter.java)。
+
+五种限流算法的选型决策见 [场景 06 · 限流算法怎么选](docs/scenarios/ratelimit/06-algorithm-selection.md)。
+
+### 03 自研有界线程池
+
+<p align="center">
+  <a href="docs/diagrams/pool/thread-pool.svg"><img src="docs/diagrams/pool/thread-pool.svg" alt="自研线程池三级路由流程图" width="860"></a>
+</p>
+
+`execute` 的三级路由：core → 有界队列 → max → 拒绝；worker 循环执行并保活，任务异常不能杀死 worker；`shutdown` 先排空队列再终止。源码：[`SimpleThreadPool`](src/main/java/com/backend/essentials/pool/SimpleThreadPool.java)。
+
+### 04 LRU 缓存
+
+<p align="center">
+  <a href="docs/diagrams/cache/lru-01-basic.svg"><img src="docs/diagrams/cache/lru-01-basic.svg" alt="LRU 缓存流程图" width="860"></a>
+</p>
+
+HashMap + 双向链表：`get` 命中也要移到头；`put` 已存在 key 不增容量，新 key 满容量淘汰链表尾。源码：[`LruCache`](src/main/java/com/backend/essentials/cache/LruCache.java)。
+
+**进阶（未实现，仅场景）：带过期时间的 LRU**
+
+<p align="center">
+  <a href="docs/diagrams/cache/lru-02-ttl.svg"><img src="docs/diagrams/cache/lru-02-ttl.svg" alt="带过期时间的 LRU 流程图" width="860"></a>
+</p>
+
+节点多存 `expireAt`；`get` 先判断 `now < expireAt`（命中则移到头），过期就删除并返回 null；`put` 满容量时先清过期，再按 LRU 淘汰。TTL 与 LRU 是两条独立的线，详见 [场景 02 · 带 TTL 的 LRU](docs/scenarios/cache/02-lru-with-ttl.md)。
+
+### 05 LFU 缓存
+
+<p align="center">
+  <a href="docs/diagrams/cache/lfu.svg"><img src="docs/diagrams/cache/lfu.svg" alt="LFU 缓存流程图" width="860"></a>
+</p>
+
+按频次分组 + 每组双向链表：`get` 命中、`put` 已存在都让频次 +1；淘汰 `minFreq` 组尾，同频按最久未使用；旧组为空时 `minFreq++`。源码：[`LfuCache`](src/main/java/com/backend/essentials/cache/LfuCache.java)。
+
+### 06 布隆过滤器
+
+<p align="center">
+  <a href="docs/diagrams/bloom/bloom-filter.svg"><img src="docs/diagrams/bloom/bloom-filter.svg" alt="布隆过滤器流程图" width="860"></a>
+</p>
+
+按公式算 `m`、`k`；`add` 把双重哈希得到的 k 位全部置 1；`mightContain` 碰到一个 0 就返回 false——没有假阴性，可能有假阳性；标准版不支持删除。源码：[`BloomFilter`](src/main/java/com/backend/essentials/bloom/BloomFilter.java)。
+
+### 07 Snowflake 分布式 ID
+
+<p align="center">
+  <a href="docs/diagrams/id/snowflake.svg"><img src="docs/diagrams/id/snowflake.svg" alt="Snowflake 64 位 ID 生成流程图" width="860"></a>
+</p>
+
+64 位布局：1 bit 符号（0）+ 41 bit 时间戳 + 5 bit 数据中心 + 5 bit worker + 12 bit 序列；同毫秒序列用尽等待下一毫秒，时钟回拨或早于 epoch 抛异常。源码：[`SnowflakeIdGenerator`](src/main/java/com/backend/essentials/id/SnowflakeIdGenerator.java)。
+
+### 08 有界阻塞队列
+
+<p align="center">
+  <a href="docs/diagrams/queue/bounded-blocking-queue.svg"><img src="docs/diagrams/queue/bounded-blocking-queue.svg" alt="有界阻塞队列流程图" width="860"></a>
+</p>
+
+一把锁 + `notFull` / `notEmpty` 两个 Condition；等待放在 `while` 循环中；带超时版本用 `awaitNanos` 循环重算剩余时间；`shutdown` 后入队拒收但已有元素仍可取出。源码：[`BoundedBlockingQueue`](src/main/java/com/backend/essentials/queue/BoundedBlockingQueue.java)。
+
+### 09 平滑加权轮询
+
+<p align="center">
+  <a href="docs/diagrams/loadbalance/smooth-wrr.svg"><img src="docs/diagrams/loadbalance/smooth-wrr.svg" alt="平滑加权轮询流程图" width="860"></a>
+</p>
+
+每次 `current += weight` → 选最大（并列取先加入）→ 选中者 `current -= totalWeight`；权重 5:1:1 的序列是 `A A B A C A A`，一轮内出现次数严格等于权重。源码：[`SmoothWeightedRoundRobin`](src/main/java/com/backend/essentials/loadbalance/SmoothWeightedRoundRobin.java)。
+
+### 更多场景流程图
+
+节点下线迁移、哈希倾斜诊断、生产化动态换环、限流算法选型决策树等场景图不在上面的核心算法列表里，统一放在 [场景手册总览](docs/scenarios/README.md)；带 TTL 的 LRU 已嵌在上面的 LRU 小节。所有 SVG 源文件位于 [`docs/diagrams/`](docs/diagrams/)。
 
 ## 快速开始
 
@@ -82,7 +216,7 @@ mvn -q -DskipTests test-compile
 # 3. 自己实现某个专题后，只跑该测试
 mvn test -Dtest=LruCacheTest
 
-# 4. 全量验收（初始会失败，全部实现后应 53/53 通过）
+# 4. 全量验收（初始会失败，全部实现后应 57/57 通过）
 mvn test
 ```
 
@@ -95,7 +229,7 @@ mvn test
 | 只编译 | `mvn -q -DskipTests test-compile` |
 | 单题测试 | `mvn test -Dtest=ConsistentHashTest` |
 | 按方法测试 | `mvn test -Dtest=RateLimiterTest#tokenBucketStartsFullRefillsGraduallyAndKeepsRemainderTime` |
-| 限流器三个类 | `mvn test -Dtest=RateLimiterTest` |
+| 限流器五个类 | `mvn test -Dtest=RateLimiterTest` |
 | 全部验收 | `mvn test` |
 | 清理构建产物 | `mvn clean` |
 
@@ -108,11 +242,11 @@ mvn test
 ├── docs/
 │   ├── INTERVIEW.md                # 每题口头追问、复杂度与检查清单
 │   ├── scenarios/                  # 13 个场景手册（场景 + 数值 + 边界 + 追问）
-│   └── diagrams/                   # 每个场景一张 SVG 流程图（按专题分目录）
+│   └── diagrams/                   # 场景与核心算法流程图（SVG，按专题分目录）
 └── src/
     ├── main/java/com/backend/essentials/
     │   ├── consistenthash/         # 01 一致性哈希
-    │   ├── ratelimit/              # 02 固定窗口 / 滑动窗口 / 令牌桶
+    │   ├── ratelimit/              # 02 固定窗口 / 滑动窗口日志 / 滑动窗口计数 / 漏桶 / 令牌桶
     │   ├── pool/                   # 03 自研线程池
     │   ├── cache/                  # 04 LRU、05 LFU
     │   ├── bloom/                  # 06 布隆过滤器
@@ -130,7 +264,7 @@ mvn test
 1. **LRU Cache**（`LruCache`）— 哈希 + 双向链表，热身 O(1) 更新与淘汰
 2. **布隆过滤器**（`BloomFilter`）— 位数组、双重哈希、假阳性估算
 3. **Snowflake**（`SnowflakeIdGenerator`）— 位运算、时钟回拨、序列耗尽等待
-4. **限流器三件套**（`FixedWindowRateLimiter` → `SlidingWindowRateLimiter` → `TokenBucketRateLimiter`）— 滑动窗口、令牌桶与线程安全
+4. **限流器五件套**（`FixedWindowRateLimiter` → `SlidingWindowRateLimiter` → `SlidingWindowCounterRateLimiter` → `LeakyBucketRateLimiter` → `TokenBucketRateLimiter`）— 固定窗口、滑动日志/计数、漏桶、令牌桶与线程安全
 5. **有界阻塞队列**（`BoundedBlockingQueue`）— 锁、条件变量、超时等待、关闭协议
 6. **平滑加权轮询**（`SmoothWeightedRoundRobin`）— 调度公平性与并发安全
 7. **一致性哈希**（`ConsistentHash`）— 虚拟节点、哈希环、碰撞与节点摘除
@@ -162,10 +296,12 @@ mvn test
 - 追问：节点权重不同如何实现？并发读多写少时怎样降低锁竞争？
 - 场景与流程图：[一致性哈希场景手册](docs/scenarios/consistenthash/README.md)（5 个场景，含本轮 4 个 Demo 实测分析）
 
-### 02 三种限流器
+### 02 五种限流器
 
 - **固定窗口**：窗口边界在哪里？临界突刺（两个窗口交界）会怎样？
 - **滑动窗口日志**：时间戳等于 `now - window` 是否计入窗口？多许可一次申请失败会不会扣额度？
+- **滑动窗口计数**：`estimated = curCount + prevCount × (1 − elapsedFraction)` 为什么是近似？跨过多个空窗口时为什么必须清空 `prevCount`？
+- **漏桶（水位版）**：初始水位为什么是 0？先漏水还是先加水？`capacity` 与 `leakIntervalMillis` 分别控制什么？
 - **令牌桶**：初始桶是否满？小数时间间隔的余量如何保留？令牌不足时失败是否消耗令牌？
 - 全部线程安全；构造参数与 `permits <= 0` 校验；注入时钟便于确定性测试。
 - 追问：漏桶和令牌桶区别？固定窗口计数与滑动窗口计数如何处理临界问题？分布式场景怎样用 Redis Lua 实现？
@@ -225,7 +361,7 @@ mvn test
 ## 状态说明与后续
 
 - 当前仓库是**练习起步状态**：只有题目、接口、骨架与测试，**不含任何参考解法**。
-- 如果把全部 53 条测试写完并全部通过，可把 README 顶部状态改成 `全部手撕完成`，并保留你的实现提交。
+- 如果把全部 57 条测试写完并全部通过，可把 README 顶部状态改成 `全部手撕完成`，并保留你的实现提交。
 - 如果需要继续练并发进阶题（读写锁、ReentrantLock、线程交替打印、Future/CompletableFuture、简易 RPC 等），可以新建 issue 或在 README 清单里追加专题后再写契约和测试。
 
 ## 练习文档

@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 935.0" width="1280" height="935.0" role="img" aria-labelledby="doc-title doc-desc" xml:lang="zh-CN">
+<title id="doc-title">漏桶（水位版）：先漏水，再看能不能接住</title>
+<desc id="doc-desc">SCENARIO 04B  ·  LEAKY BUCKET (METER)：漏桶（水位版）：先漏水，再看能不能接住。初始水位 0；每经过一个 leakIntervalMillis 漏出 1 个许可，余数时间保留；只有 level + permits &lt;= capacity 才放行。</desc>
+<defs>
+<marker id="arrow-rl" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1D4ED8"/></marker>
+<marker id="arrow-gray" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94A3B8"/></marker>
+<marker id="arrow-red" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#DC2626"/></marker>
+<linearGradient id="panel-top-rl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1D4ED8" stop-opacity="0.10"/><stop offset="1" stop-color="#1D4ED8" stop-opacity="0"/></linearGradient>
+</defs>
+<g font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC','Segoe UI',sans-serif">
+<rect width="1280" height="935.0" fill="#F1F5F9"/>
+<circle cx="1210" cy="40" r="150" fill="#1D4ED8" opacity="0.05"/>
+<circle cx="40" cy="905.0" r="130" fill="#94A3B8" opacity="0.045"/>
+<rect x="26" y="20" width="1228" height="895.0" rx="28" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+<text x="64.0" y="66.0" font-size="12.5" fill="#1D4ED8" font-weight="700" text-anchor="start" letter-spacing="1.8">SCENARIO 04B  ·  LEAKY BUCKET (METER)</text>
+<rect x="1144.0" y="44" width="72.0" height="32" rx="16" fill="#1D4ED8"/>
+<text x="1180.0" y="64.7" font-size="13.5" fill="#FFFFFF" font-weight="700" text-anchor="middle">限流器</text>
+<text x="64.0" y="112.0" font-size="32" fill="#0F172A" font-weight="700" text-anchor="start">漏桶（水位版）：先漏水，再看能不能接住</text>
+<text x="64.0" y="170.0" font-size="15" fill="#475569" font-weight="400" text-anchor="start">初始水位 0；每经过一个 leakIntervalMillis 漏出 1 个许可，余数时间保留；只有 level + permits &lt;= capacity 才放行。</text>
+<rect x="64" y="194" width="52" height="4" rx="2" fill="#1D4ED8"/>
+<rect x="64" y="194" width="1152" height="4" rx="2" fill="url(#panel-top-rl)"/>
+<rect x="64.0" y="214.0" width="664.0" height="88.5" rx="14.0" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.3"/>
+<rect x="67.0" y="228.0" width="5.0" height="60.5" rx="2.5" fill="#1D4ED8"/>
+<circle cx="97.0" cy="245.0" r="13.0" fill="#1D4ED8"/>
+<text x="97.0" y="250.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+<text x="118.0" y="251.0" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">状态：level + lastLeak</text>
+<text x="118.0" y="276.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">level 初始为 0（最大值 capacity）；lastLeak 记录上次漏水时间；时钟必须非递减。</text>
+<line x1="396.0" y1="302.5" x2="396.0" y2="328.5" stroke="#1D4ED8" stroke-width="2.4" marker-end="url(#arrow-rl)" stroke-linecap="round"/>
+<rect x="64.0" y="330.5" width="664.0" height="88.5" rx="14.0" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.3"/>
+<rect x="67.0" y="344.5" width="5.0" height="60.5" rx="2.5" fill="#1D4ED8"/>
+<circle cx="97.0" cy="361.5" r="13.0" fill="#1D4ED8"/>
+<text x="97.0" y="366.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
+<text x="118.0" y="367.5" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">请求到达，读取 now</text>
+<text x="118.0" y="392.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">时钟回拨 → IllegalStateException。</text>
+<line x1="396.0" y1="419.0" x2="396.0" y2="445.0" stroke="#1D4ED8" stroke-width="2.4" marker-end="url(#arrow-rl)" stroke-linecap="round"/>
+<rect x="64.0" y="447.0" width="664.0" height="111.0" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.3"/>
+<rect x="67.0" y="461.0" width="5.0" height="83.0" rx="2.5" fill="#1D4ED8"/>
+<circle cx="97.0" cy="478.0" r="13.0" fill="#1D4ED8"/>
+<text x="97.0" y="483.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
+<text x="118.0" y="484.0" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">先漏水（按需）</text>
+<text x="118.0" y="509.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">leaks = (now − lastLeak) / leakIntervalMillis；level = max(0, level − leaks)；</text>
+<text x="118.0" y="531.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">lastLeak 只推进完整间隔，余数保留。</text>
+<line x1="396.0" y1="558.0" x2="396.0" y2="584.0" stroke="#1D4ED8" stroke-width="2.4" marker-end="url(#arrow-rl)" stroke-linecap="round"/>
+<rect x="64.0" y="586.0" width="664.0" height="111.0" rx="14.0" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.3"/>
+<rect x="67.0" y="600.0" width="5.0" height="83.0" rx="2.5" fill="#D97706"/>
+<circle cx="97.0" cy="617.0" r="13.0" fill="#D97706"/>
+<text x="97.0" y="622.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">4</text>
+<text x="118.0" y="623.0" font-size="18" fill="#78350F" font-weight="700" text-anchor="start">level + permits &lt;= capacity？</text>
+<text x="118.0" y="648.0" font-size="14.5" fill="#15803D" font-weight="700" text-anchor="start">是</text>
+<text x="139.0" y="648.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">level += permits → 放行。</text>
+<text x="118.0" y="670.5" font-size="14.5" fill="#DC2626" font-weight="700" text-anchor="start">否</text>
+<text x="139.0" y="670.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">拒绝；level 不变，不部分加水。</text>
+<line x1="396.0" y1="697.0" x2="396.0" y2="723.0" stroke="#1D4ED8" stroke-width="2.4" marker-end="url(#arrow-rl)" stroke-linecap="round"/>
+<rect x="64.0" y="725.0" width="664.0" height="88.5" rx="14.0" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1.3"/>
+<rect x="67.0" y="739.0" width="5.0" height="60.5" rx="2.5" fill="#16A34A"/>
+<circle cx="97.0" cy="756.0" r="13.0" fill="#16A34A"/>
+<text x="97.0" y="761.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">5</text>
+<text x="118.0" y="762.0" font-size="18" fill="#14532D" font-weight="700" text-anchor="start">返回；状态 O(1)、单次申请 O(1)</text>
+<text x="118.0" y="787.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">与令牌桶对偶：令牌桶记“可用额度”，漏桶记“已欠水位”。</text>
+<rect x="756.0" y="214.0" width="460.0" height="600.0" rx="20.0" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.3"/>
+<text x="778.0" y="250.0" font-size="15.5" fill="#1E3A8A" font-weight="700" text-anchor="start">一眼看懂</text>
+<text x="778.0" y="273.0" font-size="12.5" fill="#64748B" font-weight="400" text-anchor="start">capacity=3，leakInterval=100ms：初始水位 0，每满一个间隔漏 1 个</text>
+<rect x="802.0" y="333.0" width="150.0" height="150.0" rx="18.0" fill="#F8FAFC" stroke="#BFDBFE" stroke-width="1.4"/>
+<rect x="824.0" y="429.0" width="106.0" height="26.0" rx="8.0" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1.1"/>
+<text x="877.0" y="447.0" font-size="10.5" fill="#1E3A8A" font-weight="700" text-anchor="middle">许可</text>
+<rect x="824.0" y="395.0" width="106.0" height="26.0" rx="8.0" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1.1"/>
+<text x="877.0" y="413.0" font-size="10.5" fill="#1E3A8A" font-weight="700" text-anchor="middle">许可</text>
+<rect x="824.0" y="361.0" width="106.0" height="26.0" rx="8.0" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1.1"/>
+<text x="877.0" y="379.0" font-size="10.5" fill="#1E3A8A" font-weight="700" text-anchor="middle">许可</text>
+<text x="877.0" y="478.0" font-size="10.5" fill="#64748B" font-weight="400" text-anchor="middle">level（已欠水位）</text>
+<text x="984.0" y="359.0" font-size="14" fill="#0F172A" font-weight="700" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">capacity = 3</text>
+<text x="984.0" y="385.0" font-size="12.5" fill="#475569" font-weight="400" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">leakInterval = 100ms</text>
+<text x="984.0" y="415.0" font-size="12.5" fill="#1E3A8A" font-weight="700" text-anchor="start">初始 level = 0</text>
+<text x="984.0" y="447.0" font-size="11.5" fill="#64748B" font-weight="400" text-anchor="start">t=0 先接 3 个 → level=3</text>
+<text x="984.0" y="469.0" font-size="11.5" fill="#64748B" font-weight="400" text-anchor="start">t=250 漏 2 个 → level=1</text>
+<text x="778.0" y="509.0" font-size="12.5" fill="#0F172A" font-weight="700" text-anchor="start">测试轨迹（cap=3, interval=100ms）</text>
+<text x="778.0" y="535.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">t=0     接 3 → level 3</text>
+<text x="778.0" y="557.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">t=99    拒绝（余量不足一个间隔）</text>
+<text x="778.0" y="579.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">t=250   漏 2（余 50ms 保留）→ 接 2</text>
+<text x="778.0" y="601.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">t=300   漏 1 → 接 1</text>
+<text x="778.0" y="623.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">t=10000 漏空 → 再接 3</text>
+<rect x="778.0" y="657.0" width="416.0" height="184.0" rx="14.0" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.2"/>
+<text x="794.0" y="685.0" font-size="13" fill="#1E3A8A" font-weight="700" text-anchor="start">和令牌桶的区别</text>
+<text x="794.0" y="710.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">· 令牌桶：tokens 记“还能用多少”，先补令牌再扣；漏桶：level 记</text>
+<text x="794.0" y="729.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">“已经欠了多少水”，先漏水再加。</text>
+<text x="794.0" y="755.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">· 漏水必须保留不足一个间隔的余数时间；失败不改变 level；状态与单</text>
+<text x="794.0" y="774.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">次申请都是 O(1)。</text>
+<text x="794.0" y="800.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">· 图中 FIFO 队列版是流量整形（排队后恒速流出，有延迟）；本页题型</text>
+<text x="794.0" y="819.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">是水位/计量版。</text>
+<line x1="64" y1="877.0" x2="1216" y2="877.0" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="64.0" y="905.0" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="start">对应题型：ratelimit/LeakyBucketRateLimiter.java（02-D，TODO 骨架）· 队列版 FIFO 见场景 04</text>
+<text x="1216.0" y="905.0" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="end">后端常考 · 场景手册</text>
+</g>
+</svg>

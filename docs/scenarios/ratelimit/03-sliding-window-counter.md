@@ -2,7 +2,9 @@
 
 > **一句话**：用「当前窗口已计数 + 上一窗口计数 × 还重叠的比例」来估算任意时刻的窗口用量；只保存两个计数器，`O(1)` 内存，换来近似。
 >
-> 所属专题：[限流器](README.md) · 仓库状态：**场景扩展**（暂无对应手写类；现有 `SlidingWindowRateLimiter` 是滑动窗口日志）
+> 所属专题：[限流器](README.md) · 对应题型：[`SlidingWindowCounterRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/SlidingWindowCounterRateLimiter.java)（02-E，TODO 骨架，待手撕）· 验收：[`RateLimiterTest`](../../../src/test/java/com/backend/essentials/ratelimit/RateLimiterTest.java)
+>
+> 提醒：现有 `SlidingWindowRateLimiter` 是滑动窗口**日志**，不是本页的滑动窗口计数。
 
 ![场景 03 流程图：滑动窗口计数](../../diagrams/ratelimit/rl-03-sliding-counter.svg)
 
@@ -61,15 +63,15 @@ limit 先假设为 7：
 
 > 为什么是近似？上一窗的请求如果集中在窗口开头或结尾，按均匀比例折算就会高估或低估。
 
-## 契约设计建议（如果要扩成手写题）
+## 题型契约（已写入 Javadoc）
 
-当前仓库没有这个手写类；如果要把场景变成练习，建议先自己定下这些契约，再写测试：
+仓库已新增 [`SlidingWindowCounterRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/SlidingWindowCounterRateLimiter.java) 的 TODO 骨架，并在 [`RateLimiterTest`](../../../src/test/java/com/backend/essentials/ratelimit/RateLimiterTest.java) 中加入了验收测试；实现仍由你自己手撕。契约要点：
 
 - 构造参数：`limit >= 1`、`windowMillis >= 1`、`clockMillis != null`。
-- `tryAcquire(permits)`：`permits <= 0` 抛 `IllegalArgumentException`；多许可原子。
-- 时钟回拨抛 `IllegalStateException`。
-- 跨过多个窗口时 `prevCount` 必须清零，而不是沿用陈旧计数。
-- 浮点估算与 `limit` 比较的边界（`== limit` 应放行）；是否要求估算值向下/向上取整，要在 Javadoc 写死。
+- `tryAcquire(permits)`：`permits <= 0` 抛 `IllegalArgumentException`；一次申请多个许可要么全成、要么全不成，失败不改变任何计数。
+- 时钟回拨抛 `IllegalStateException`；首次调用时记录当前窗口。
+- 窗口换到下一窗时 `previousCount = 旧 currentCount`、`currentCount = 0`；一次跨过多个窗口时 `previousCount` 必须清零，而不是沿用陈旧计数。
+- 用 `double` 计算 `estimated = currentCount + previousCount × (1 − elapsedFraction)`，仅当 `estimated + permits <= limit` 时放行（`== limit` 也放行）；比较时不要四舍五入。
 
 ## 边界与易错点
 

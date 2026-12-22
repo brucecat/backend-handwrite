@@ -2,7 +2,7 @@
 
 > **一句话**：桶是 FIFO 队列，容量 B 决定能缓冲多少突发，速率 r 决定稳定输出；队列满就拒绝新请求。
 >
-> 所属专题：[限流器](README.md) · 仓库状态：**场景扩展**（暂无对应手写类）
+> 所属专题：[限流器](README.md) · 对应题型：[`LeakyBucketRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/LeakyBucketRateLimiter.java)（02-D，TODO 骨架，待手撕）· 验收：[`RateLimiterTest`](../../../src/test/java/com/backend/essentials/ratelimit/RateLimiterTest.java)
 
 ![场景 04 流程图：漏桶](../../diagrams/ratelimit/rl-04-leaky-bucket.svg)
 
@@ -36,16 +36,25 @@
 - 如果持续到达 ≤ 2/s：队列长度可控，输出速率恒定。
 - 空闲时桶不会「攒出一大批额度」：这点和令牌桶不同——漏桶不积攒可放行额度，令牌桶会积攒令牌但不超出容量。
 
-## 实现思路（不代写代码）
+## 实现思路：队列版 vs 水位版
+
+图中展示的是**队列版**（流量整形）：先用 FIFO 队列缓冲，再按固定速率 r 处理；队列不会凭空提高吞吐，过载时表现为排队延迟，队满则拒绝。实现要点：
 
 - 状态：`ArrayDeque` 队列（容量 B）、`nextLeakAt` 时间戳、速率 r。
-- **按需漏出**：每次 `tryAcquire`（入队前）或消费者拉取时，按 `now` 计算应当漏出多少个——无需专门的定时线程。注意一次最多放行最多 `floor((now - nextLeakAt) / interval)` 个，且不能超过队列长度。
+- **按需漏出**：每次入队前或消费者拉取时，按 `now` 计算应当漏出多少个——无需专门的定时线程。注意一次最多放行 `floor((now - nextLeakAt) / interval)` 个，且不能超过队列长度。
 - **等待语义**：漏桶通常有两种用法：
   - `tryAcquire` 非阻塞：队满直接 false；适合保护下游、快速失败。
   - 排队等待（阻塞到能输出）：用条件变量或调度器；注意超时/取消，避免请求在队里等太久。
 - 并发：入队、出队、时间判断需要锁或原子操作；出队时要唤醒等待的消费者（如果采用阻塞语义）。
-- **另一种等价视角**：「水位版」漏桶维护当前水位，到达时先漏水，再看水位是否超过容量；这类实现不排队，本质上拒绝突发、允许平滑输出。图中展示的是**队列版**。
-- 若要作为手写题，建议契约：构造参数 `capacity >= 1`、`rate > 0`（或 `intervalMillis >= 1`）、注入时钟；`tryAcquire` 的返回语义、队满行为、队列长度查询、是否阻塞等待，都要显式定义。
+
+本仓库新增的手写题 [`LeakyBucketRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/LeakyBucketRateLimiter.java)（02-D）采用**水位 / 计量版**（policing），不引入排队延迟，契约要点：
+
+- 初始水位为 0；每经过一个完整的 `leakIntervalMillis` 漏出 1 个许可，未满一个间隔的剩余时间保留；
+- `tryAcquire(permits)` 先按经过时间漏水，再判断 `level + permits <= capacity`：成功则 `level += permits`，失败时水位不变；
+- 与令牌桶互为对偶：令牌桶记录“可用额度”，漏桶记录“已经欠下的水位”；状态与单次申请都是 O(1)；
+- 构造参数、线程安全、时钟回拨、多许可原子性的完整契约见 [`LeakyBucketRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/LeakyBucketRateLimiter.java) 的 Javadoc，验收见 [`RateLimiterTest`](../../../src/test/java/com/backend/essentials/ratelimit/RateLimiterTest.java)；实现留空（TODO），由你自己手撕。
+
+> 为什么两种都叫漏桶？队列版强调“排队 + 恒速流出”（整形），水位版强调“超过容量就溢出”（限速 / 丢弃）。面试时先说明你实现的是哪一种。
 
 ## 边界与易错点
 

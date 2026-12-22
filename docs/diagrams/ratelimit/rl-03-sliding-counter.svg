@@ -81,7 +81,7 @@
 <text x="792.0" y="711.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start">· 这是近似：假设上一窗的请求均匀分布；要严格精确请用滑动日志。</text>
 <text x="792.0" y="731.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start">· 内存 O(1)、边界比固定窗口平滑，但极端边界仍可能放过短暂突发。</text>
 <line x1="64" y1="865.5" x2="1216" y2="865.5" stroke="#E2E8F0" stroke-width="1.2"/>
-<text x="64.0" y="893.5" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="start">场景扩展 · 图中「滑动窗口计数」· 本仓库暂无对应手写类（现有 SlidingWindowRateLimiter 是日志版）</text>
+<text x="64.0" y="893.5" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="start">对应题型：ratelimit/SlidingWindowCounterRateLimiter.java（02-E，TODO 骨架）· 现有 SlidingWindowRateLimiter 是日志版</text>
 <text x="1216.0" y="893.5" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="end">后端常考 · 场景手册</text>
 </g>
 </svg>

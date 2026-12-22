@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 958" width="1280" height="958" role="img" aria-labelledby="doc-title doc-desc" xml:lang="zh-CN">
+<title id="doc-title">Snowflake：41 位时间戳 + 机器位 + 12 位序列</title>
+<desc id="doc-desc">TOPIC 07  ·  SNOWFLAKE ID：Snowflake：41 位时间戳 + 机器位 + 12 位序列。同一毫秒 sequence 从 0 递增；用尽就等下一毫秒；时钟回拨或 now 早于 epoch → 抛异常，绝不重复或倒退。</desc>
+<defs>
+<marker id="arrow-id" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0E7490"/></marker>
+<marker id="arrow-gray" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94A3B8"/></marker>
+<marker id="arrow-red" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#DC2626"/></marker>
+<linearGradient id="panel-top-id" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0E7490" stop-opacity="0.10"/><stop offset="1" stop-color="#0E7490" stop-opacity="0"/></linearGradient>
+</defs>
+<g font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC','Segoe UI',sans-serif">
+<rect width="1280" height="958" fill="#F1F5F9"/>
+<circle cx="1210" cy="40" r="150" fill="#0E7490" opacity="0.05"/>
+<circle cx="40" cy="928" r="130" fill="#94A3B8" opacity="0.045"/>
+<rect x="26" y="20" width="1228" height="918" rx="28" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+<text x="64.0" y="66.0" font-size="12.5" fill="#0E7490" font-weight="700" text-anchor="start" letter-spacing="1.8">TOPIC 07  ·  SNOWFLAKE ID</text>
+<rect x="1114.0" y="44" width="102.0" height="32" rx="16" fill="#0E7490"/>
+<text x="1165.0" y="64.7" font-size="13.5" fill="#FFFFFF" font-weight="700" text-anchor="middle">Snowflake</text>
+<text x="64.0" y="112.0" font-size="32" fill="#0F172A" font-weight="700" text-anchor="start">Snowflake：41 位时间戳 + 机器位 + 12 位序列</text>
+<text x="64.0" y="170.0" font-size="15" fill="#475569" font-weight="400" text-anchor="start">同一毫秒 sequence 从 0 递增；用尽就等下一毫秒；时钟回拨或 now 早于 epoch → 抛异常，绝不重复或倒退。</text>
+<rect x="64" y="194" width="52" height="4" rx="2" fill="#0E7490"/>
+<rect x="64" y="194" width="1152" height="4" rx="2" fill="url(#panel-top-id)"/>
+<rect x="64.0" y="214.0" width="664.0" height="88.5" rx="14.0" fill="#ECFEFF" stroke="#A5F3FC" stroke-width="1.3"/>
+<rect x="67.0" y="228.0" width="5.0" height="60.5" rx="2.5" fill="#0E7490"/>
+<circle cx="97.0" cy="245.0" r="13.0" fill="#0E7490"/>
+<text x="97.0" y="250.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+<text x="118.0" y="251.0" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">nextId()</text>
+<text x="118.0" y="276.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">读取 now（注入时钟）；整个分配过程在锁内完成。</text>
+<line x1="396.0" y1="302.5" x2="396.0" y2="326.5" stroke="#0E7490" stroke-width="2.4" marker-end="url(#arrow-id)" stroke-linecap="round"/>
+<rect x="64.0" y="328.5" width="664.0" height="111.0" rx="14.0" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.3"/>
+<rect x="67.0" y="342.5" width="5.0" height="83.0" rx="2.5" fill="#D97706"/>
+<circle cx="97.0" cy="359.5" r="13.0" fill="#D97706"/>
+<text x="97.0" y="364.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
+<text x="118.0" y="365.5" font-size="18" fill="#78350F" font-weight="700" text-anchor="start">时钟回拨 / now &lt; epoch？</text>
+<text x="118.0" y="390.5" font-size="14.5" fill="#DC2626" font-weight="700" text-anchor="start">是</text>
+<text x="139.0" y="390.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">抛 IllegalStateException；不生成重复或倒退的 ID。</text>
+<text x="118.0" y="413.0" font-size="14.5" fill="#15803D" font-weight="700" text-anchor="start">否</text>
+<text x="139.0" y="413.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">继续。</text>
+<line x1="396.0" y1="439.5" x2="396.0" y2="463.5" stroke="#0E7490" stroke-width="2.4" marker-end="url(#arrow-id)" stroke-linecap="round"/>
+<rect x="64.0" y="465.5" width="664.0" height="111.0" rx="14.0" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.3"/>
+<rect x="67.0" y="479.5" width="5.0" height="83.0" rx="2.5" fill="#D97706"/>
+<circle cx="97.0" cy="496.5" r="13.0" fill="#D97706"/>
+<text x="97.0" y="501.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
+<text x="118.0" y="502.5" font-size="18" fill="#78350F" font-weight="700" text-anchor="start">now == lastTimestamp？</text>
+<text x="118.0" y="527.5" font-size="14.5" fill="#15803D" font-weight="700" text-anchor="start">是</text>
+<text x="139.0" y="527.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">sequence = (sequence + 1) &amp; 0xFFF，检查是否回绕为 0。</text>
+<text x="118.0" y="550.0" font-size="14.5" fill="#DC2626" font-weight="700" text-anchor="start">否</text>
+<text x="139.0" y="550.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">sequence = 0；进入新毫秒。</text>
+<line x1="396.0" y1="576.5" x2="396.0" y2="600.5" stroke="#0E7490" stroke-width="2.4" marker-end="url(#arrow-id)" stroke-linecap="round"/>
+<rect x="64.0" y="602.5" width="664.0" height="111.0" rx="14.0" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.3"/>
+<rect x="67.0" y="616.5" width="5.0" height="83.0" rx="2.5" fill="#D97706"/>
+<circle cx="97.0" cy="633.5" r="13.0" fill="#D97706"/>
+<text x="97.0" y="638.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">4</text>
+<text x="118.0" y="639.5" font-size="18" fill="#78350F" font-weight="700" text-anchor="start">sequence 用尽了吗？</text>
+<text x="118.0" y="664.5" font-size="14.5" fill="#15803D" font-weight="700" text-anchor="start">是</text>
+<text x="139.0" y="664.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">等待 / 自旋到下一毫秒，sequence 归 0 后再生成。</text>
+<text x="118.0" y="687.0" font-size="14.5" fill="#DC2626" font-weight="700" text-anchor="start">否</text>
+<text x="139.0" y="687.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">继续拼装。</text>
+<line x1="396.0" y1="713.5" x2="396.0" y2="737.5" stroke="#0E7490" stroke-width="2.4" marker-end="url(#arrow-id)" stroke-linecap="round"/>
+<rect x="64.0" y="739.5" width="664.0" height="111.0" rx="14.0" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1.3"/>
+<rect x="67.0" y="753.5" width="5.0" height="83.0" rx="2.5" fill="#16A34A"/>
+<circle cx="97.0" cy="770.5" r="13.0" fill="#16A34A"/>
+<text x="97.0" y="775.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">5</text>
+<text x="118.0" y="776.5" font-size="18" fill="#14532D" font-weight="700" text-anchor="start">拼装 64 位 ID</text>
+<text x="118.0" y="801.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">id = ((now − epoch) &lt;&lt; 22) | (datacenterId &lt;&lt; 17) | (workerId &lt;&lt; 12) | sequence；</text>
+<text x="118.0" y="824.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">保存 lastTimestamp。</text>
+<rect x="756.0" y="214.0" width="460.0" height="650.0" rx="20.0" fill="#ECFEFF" stroke="#A5F3FC" stroke-width="1.3"/>
+<text x="778.0" y="250.0" font-size="15.5" fill="#164E63" font-weight="700" text-anchor="start">一眼看懂</text>
+<text x="778.0" y="273.0" font-size="12.5" fill="#64748B" font-weight="400" text-anchor="start">64 位布局（高位 → 低位）：符号位恒为 0</text>
+<rect x="778.0" y="329.0" width="14.0" height="46.0" rx="6.0" fill="#E2E8F0" stroke="#A5F3FC" stroke-width="1.1"/>
+<text x="785.0" y="357.0" font-size="12" fill="#0F172A" font-weight="400" text-anchor="middle">0</text>
+<rect x="794.0" y="329.0" width="226.0" height="46.0" rx="6.0" fill="#CFFAFE" stroke="#A5F3FC" stroke-width="1.1"/>
+<text x="907.0" y="357.0" font-size="11" fill="#0F172A" font-weight="700" text-anchor="middle">41 bit 时间戳</text>
+<rect x="1022.0" y="329.0" width="52.0" height="46.0" rx="6.0" fill="#ECFEFF" stroke="#A5F3FC" stroke-width="1.1"/>
+<text x="1048.0" y="357.0" font-size="11" fill="#0F172A" font-weight="700" text-anchor="middle">DC 5b</text>
+<rect x="1076.0" y="329.0" width="52.0" height="46.0" rx="6.0" fill="#ECFEFF" stroke="#A5F3FC" stroke-width="1.1"/>
+<text x="1102.0" y="357.0" font-size="11" fill="#0F172A" font-weight="700" text-anchor="middle">WK 5b</text>
+<rect x="1130.0" y="329.0" width="62.0" height="46.0" rx="6.0" fill="#CFFAFE" stroke="#A5F3FC" stroke-width="1.1"/>
+<text x="1161.0" y="357.0" font-size="11" fill="#0F172A" font-weight="700" text-anchor="middle">12 bit</text>
+<text x="778.0" y="393.0" font-size="10.5" fill="#94A3B8" font-weight="400" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">bit 63</text>
+<text x="1022.0" y="393.0" font-size="10.5" fill="#94A3B8" font-weight="400" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">bit 21</text>
+<text x="1194.0" y="393.0" font-size="10.5" fill="#94A3B8" font-weight="400" text-anchor="end" font-family="'Cascadia Mono','Consolas','Courier New',monospace">bit 0</text>
+<rect x="778.0" y="423.0" width="416.0" height="122.0" rx="12.0" fill="#FFFFFF" stroke="#A5F3FC" stroke-width="1.2"/>
+<text x="792.0" y="449.0" font-size="12.5" fill="#164E63" font-weight="700" text-anchor="start">测试例子：epoch=1,000,000，now=epoch+123</text>
+<text x="792.0" y="475.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">dc=5, worker=9 → (123&lt;&lt;22)|(5&lt;&lt;17)|(9&lt;&lt;12)</text>
+<text x="792.0" y="498.0" font-size="11.5" fill="#0F172A" font-weight="700" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">= 516591616；第二次 nextId() = 516591617</text>
+<text x="792.0" y="521.0" font-size="11.5" fill="#64748B" font-weight="400" text-anchor="start">符号位 0；同一毫秒 sequence 0 → 1</text>
+<rect x="778.0" y="559.0" width="416.0" height="184.0" rx="14.0" fill="#FFFFFF" stroke="#A5F3FC" stroke-width="1.2"/>
+<text x="794.0" y="587.0" font-size="13" fill="#164E63" font-weight="700" text-anchor="start">关键边界</text>
+<text x="794.0" y="612.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">· sequence 用尽：不能回绕复用，必须等到下一毫秒；同一毫秒最多</text>
+<text x="794.0" y="631.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">4096 个 ID。</text>
+<text x="794.0" y="657.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">· 时钟回拨或 now &lt; epoch：抛 IllegalStateException；workerId /</text>
+<text x="794.0" y="676.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">datacenterId 各在 0..31。</text>
+<text x="794.0" y="702.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">· 线程安全与单调性：nextId() 持锁，lastTimestamp 与 sequence 一</text>
+<text x="794.0" y="721.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">起更新。</text>
+<line x1="64" y1="900" x2="1216" y2="900" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="64.0" y="928.0" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="start">对应题型：id/SnowflakeIdGenerator.java（TODO 骨架）· 验收：SnowflakeIdGeneratorTest</text>
+<text x="1216.0" y="928.0" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="end">后端常考 · 场景手册</text>
+</g>
+</svg>

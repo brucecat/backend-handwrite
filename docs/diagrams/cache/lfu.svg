@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 908" width="1280" height="908" role="img" aria-labelledby="doc-title doc-desc" xml:lang="zh-CN">
+<title id="doc-title">LFU 缓存：频次最小的先淘汰，同频再按 LRU</title>
+<desc id="doc-desc">TOPIC 05  ·  LFU CACHE：LFU 缓存：频次最小的先淘汰，同频再按 LRU。按访问频次分组，每组一条双向链表；get 命中、put 已存在都让频次 +1 并移到新组头部，所有操作 O(1)。</desc>
+<defs>
+<marker id="arrow-lfu" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#A21CAF"/></marker>
+<marker id="arrow-gray" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94A3B8"/></marker>
+<marker id="arrow-red" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#DC2626"/></marker>
+<linearGradient id="panel-top-lfu" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#A21CAF" stop-opacity="0.10"/><stop offset="1" stop-color="#A21CAF" stop-opacity="0"/></linearGradient>
+</defs>
+<g font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC','Segoe UI',sans-serif">
+<rect width="1280" height="908" fill="#F1F5F9"/>
+<circle cx="1210" cy="40" r="150" fill="#A21CAF" opacity="0.05"/>
+<circle cx="40" cy="878" r="130" fill="#94A3B8" opacity="0.045"/>
+<rect x="26" y="20" width="1228" height="868" rx="28" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+<text x="64.0" y="66.0" font-size="12.5" fill="#A21CAF" font-weight="700" text-anchor="start" letter-spacing="1.8">TOPIC 05  ·  LFU CACHE</text>
+<rect x="1127.0" y="44" width="89.0" height="32" rx="16" fill="#A21CAF"/>
+<text x="1171.5" y="64.7" font-size="13.5" fill="#FFFFFF" font-weight="700" text-anchor="middle">LFU 缓存</text>
+<text x="64.0" y="112.0" font-size="32" fill="#0F172A" font-weight="700" text-anchor="start">LFU 缓存：频次最小的先淘汰，同频再按 LRU</text>
+<text x="64.0" y="170.0" font-size="15" fill="#475569" font-weight="400" text-anchor="start">按访问频次分组，每组一条双向链表；get 命中、put 已存在都让频次 +1 并移到新组头部，所有操作 O(1)。</text>
+<rect x="64" y="194" width="52" height="4" rx="2" fill="#A21CAF"/>
+<rect x="64" y="194" width="1152" height="4" rx="2" fill="url(#panel-top-lfu)"/>
+<rect x="64.0" y="214.0" width="664.0" height="88.5" rx="14.0" fill="#FDF4FF" stroke="#F5D0FE" stroke-width="1.3"/>
+<rect x="67.0" y="228.0" width="5.0" height="60.5" rx="2.5" fill="#A21CAF"/>
+<circle cx="97.0" cy="245.0" r="13.0" fill="#A21CAF"/>
+<text x="97.0" y="250.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+<text x="118.0" y="251.0" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">get(key)</text>
+<text x="118.0" y="276.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">命中：频次 +1，从旧频次组摘除，插入 freq+1 组链表头；未命中返回 null。</text>
+<line x1="396.0" y1="302.5" x2="396.0" y2="326.5" stroke="#A21CAF" stroke-width="2.4" marker-end="url(#arrow-lfu)" stroke-linecap="round"/>
+<rect x="64.0" y="328.5" width="664.0" height="88.5" rx="14.0" fill="#FDF4FF" stroke="#F5D0FE" stroke-width="1.3"/>
+<rect x="67.0" y="342.5" width="5.0" height="60.5" rx="2.5" fill="#A21CAF"/>
+<circle cx="97.0" cy="359.5" r="13.0" fill="#A21CAF"/>
+<text x="97.0" y="364.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
+<text x="118.0" y="365.5" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">put(key, value)</text>
+<text x="118.0" y="390.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">key 已存在：更新 value，频次 +1，移到 freq+1 组链表头；不增加容量。</text>
+<line x1="396.0" y1="417.0" x2="396.0" y2="441.0" stroke="#A21CAF" stroke-width="2.4" marker-end="url(#arrow-lfu)" stroke-linecap="round"/>
+<rect x="64.0" y="443.0" width="664.0" height="111.0" rx="14.0" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.3"/>
+<rect x="67.0" y="457.0" width="5.0" height="83.0" rx="2.5" fill="#D97706"/>
+<circle cx="97.0" cy="474.0" r="13.0" fill="#D97706"/>
+<text x="97.0" y="479.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
+<text x="118.0" y="480.0" font-size="18" fill="#78350F" font-weight="700" text-anchor="start">新 key 且容量已满？</text>
+<text x="118.0" y="505.0" font-size="14.5" fill="#15803D" font-weight="700" text-anchor="start">是</text>
+<text x="139.0" y="505.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">淘汰 minFreq 组链表尾（同频里最久未使用）的 key。</text>
+<text x="118.0" y="527.5" font-size="14.5" fill="#DC2626" font-weight="700" text-anchor="start">否</text>
+<text x="139.0" y="527.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">无需淘汰。</text>
+<line x1="396.0" y1="554.0" x2="396.0" y2="578.0" stroke="#A21CAF" stroke-width="2.4" marker-end="url(#arrow-lfu)" stroke-linecap="round"/>
+<rect x="64.0" y="580.0" width="664.0" height="88.5" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.3"/>
+<rect x="67.0" y="594.0" width="5.0" height="60.5" rx="2.5" fill="#A21CAF"/>
+<circle cx="97.0" cy="611.0" r="13.0" fill="#A21CAF"/>
+<text x="97.0" y="616.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">4</text>
+<text x="118.0" y="617.0" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">插入新 key</text>
+<text x="118.0" y="642.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">新 key 频次 = 1，放到频次 1 组的链表头；map 与 size 同步更新。</text>
+<line x1="396.0" y1="668.5" x2="396.0" y2="692.5" stroke="#A21CAF" stroke-width="2.4" marker-end="url(#arrow-lfu)" stroke-linecap="round"/>
+<rect x="64.0" y="694.5" width="664.0" height="111.0" rx="14.0" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1.3"/>
+<rect x="67.0" y="708.5" width="5.0" height="83.0" rx="2.5" fill="#16A34A"/>
+<circle cx="97.0" cy="725.5" r="13.0" fill="#16A34A"/>
+<text x="97.0" y="730.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">5</text>
+<text x="118.0" y="731.5" font-size="18" fill="#14532D" font-weight="700" text-anchor="start">维护 minFreq</text>
+<text x="118.0" y="756.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">淘汰后 minFreq 组为空 → minFreq++；get/put 命中让旧组变空时也要更新，保证</text>
+<text x="118.0" y="779.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">O(1) 定位最小频次。</text>
+<rect x="756.0" y="214.0" width="460.0" height="600.0" rx="20.0" fill="#FDF4FF" stroke="#F5D0FE" stroke-width="1.3"/>
+<text x="778.0" y="250.0" font-size="15.5" fill="#86198F" font-weight="700" text-anchor="start">一眼看懂</text>
+<text x="778.0" y="273.0" font-size="12.5" fill="#64748B" font-weight="400" text-anchor="start">capacity=2：put A → put B → get A → put C</text>
+<rect x="778.0" y="317.0" width="196.0" height="150.0" rx="14.0" fill="#FFFFFF" stroke="#F5D0FE" stroke-width="1.2"/>
+<text x="792.0" y="341.0" font-size="12.5" fill="#86198F" font-weight="700" text-anchor="start">淘汰前</text>
+<text x="792.0" y="387.0" font-size="11.5" fill="#64748B" font-weight="700" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">freq2</text>
+<rect x="878.0" y="365.0" width="62.0" height="32.0" rx="8.0" fill="#FDF4FF" stroke="#F5D0FE" stroke-width="1.1"/>
+<text x="909.0" y="386.0" font-size="13" fill="#0F172A" font-weight="700" text-anchor="middle" font-family="'Cascadia Mono','Consolas','Courier New',monospace">A</text>
+<text x="792.0" y="429.0" font-size="11.5" fill="#64748B" font-weight="700" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">freq1</text>
+<rect x="878.0" y="407.0" width="62.0" height="32.0" rx="8.0" fill="#FFFFFF" stroke="#F5D0FE" stroke-width="1.1"/>
+<text x="909.0" y="428.0" font-size="13" fill="#0F172A" font-weight="700" text-anchor="middle" font-family="'Cascadia Mono','Consolas','Courier New',monospace">B</text>
+<text x="792.0" y="455.0" font-size="10" fill="#92400E" font-weight="700" text-anchor="start">minFreq → freq1</text>
+<rect x="998.0" y="317.0" width="196.0" height="150.0" rx="14.0" fill="#FFFFFF" stroke="#F5D0FE" stroke-width="1.2"/>
+<text x="1012.0" y="341.0" font-size="12.5" fill="#86198F" font-weight="700" text-anchor="start">put C 后</text>
+<text x="1012.0" y="387.0" font-size="11.5" fill="#64748B" font-weight="700" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">freq2</text>
+<rect x="1098.0" y="365.0" width="62.0" height="32.0" rx="8.0" fill="#FDF4FF" stroke="#F5D0FE" stroke-width="1.1"/>
+<text x="1129.0" y="386.0" font-size="13" fill="#0F172A" font-weight="700" text-anchor="middle" font-family="'Cascadia Mono','Consolas','Courier New',monospace">A</text>
+<text x="1012.0" y="429.0" font-size="11.5" fill="#64748B" font-weight="700" text-anchor="start" font-family="'Cascadia Mono','Consolas','Courier New',monospace">freq1</text>
+<rect x="1098.0" y="407.0" width="62.0" height="32.0" rx="8.0" fill="#FFFFFF" stroke="#F5D0FE" stroke-width="1.1"/>
+<text x="1129.0" y="428.0" font-size="13" fill="#0F172A" font-weight="700" text-anchor="middle" font-family="'Cascadia Mono','Consolas','Courier New',monospace">C</text>
+<text x="1012.0" y="455.0" font-size="10" fill="#92400E" font-weight="700" text-anchor="start">minFreq → freq1</text>
+<line x1="976.0" y1="391.0" x2="996.0" y2="391.0" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#arrow-gray)" stroke-linecap="round"/>
+<text x="778.0" y="487.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start">put C 时已满：freq1 组尾 B（同频最久未用）被淘汰；A 因 get 已经升到</text>
+<text x="778.0" y="506.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start">freq2。</text>
+<rect x="778.0" y="537.0" width="416.0" height="187.0" rx="14.0" fill="#FFFFFF" stroke="#F5D0FE" stroke-width="1.2"/>
+<text x="794.0" y="565.0" font-size="13" fill="#86198F" font-weight="700" text-anchor="start">为什么是 O(1)</text>
+<text x="794.0" y="590.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start">· 每个频次组是一条双向链表：头 = 该频次最近使用，尾 = 最久未使用；</text>
+<text x="794.0" y="609.5" font-size="12" fill="#475569" font-weight="400" text-anchor="start">淘汰只取 minFreq 组的尾。</text>
+<text x="794.0" y="636.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start">· get 命中、put 已存在都算访问：频次 +1，摘旧组、插 freq+1 组头；</text>
+<text x="794.0" y="655.5" font-size="12" fill="#475569" font-weight="400" text-anchor="start">新 key 频次固定为 1。</text>
+<text x="794.0" y="682.0" font-size="12" fill="#475569" font-weight="400" text-anchor="start">· 旧频次组为空时 minFreq++；不用排序、不扫描整张表。容量满时才</text>
+<text x="794.0" y="701.5" font-size="12" fill="#475569" font-weight="400" text-anchor="start">淘汰，put 已存在 key 不增加容量。</text>
+<line x1="64" y1="850" x2="1216" y2="850" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="64.0" y="878.0" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="start">对应题型：cache/LfuCache.java（TODO 骨架）· 验收：LfuCacheTest</text>
+<text x="1216.0" y="878.0" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="end">后端常考 · 场景手册</text>
+</g>
+</svg>
