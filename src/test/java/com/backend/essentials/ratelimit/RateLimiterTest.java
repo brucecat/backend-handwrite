@@ -87,6 +87,42 @@ class RateLimiterTest {
     }
 
     @Test
+    void slidingCounterBlendsPreviousWindowAndHandlesWindowJumps() {
+        AtomicLong now = new AtomicLong(0L);
+        RateLimiter limiter = new SlidingWindowCounterRateLimiter(4, 1_000, now::get);
+
+        assertTrue(limiter.tryAcquire(2));
+        assertTrue(limiter.tryAcquire(2));
+        assertFalse(limiter.tryAcquire(1), "当前窗口已经用满 4 个");
+
+        now.set(1_000L);
+        assertFalse(limiter.tryAcquire(1), "新窗口开始时上一窗的 4 个仍全部重叠：4 + 1 > 4");
+
+        now.set(1_500L);
+        assertTrue(limiter.tryAcquire(2), "走过 50%：上一窗只剩 4 × 0.5 = 2 的权重，0 + 2 + 2 = 4");
+        assertFalse(limiter.tryAcquire(1), "当前窗 2 + 上一窗权重 2 + 1 > 4");
+
+        now.set(2_000L);
+        assertTrue(limiter.tryAcquire(2), "换到窗口 2：上一窗计数为 2，重叠 100% 时 2 + 2 = 4");
+
+        now.set(5_000L);
+        assertTrue(limiter.tryAcquire(4), "跨过多个空窗口后上一窗计数必须清零，新窗口可重新用满 4 个");
+        assertFalse(limiter.tryAcquire(1));
+    }
+
+    @Test
+    void slidingCounterRejectsClockRollbackAndIsThreadSafe() throws Exception {
+        AtomicLong now = new AtomicLong(5_000L);
+        RateLimiter limiter = new SlidingWindowCounterRateLimiter(10, 1_000, now::get);
+        assertTrue(limiter.tryAcquire());
+        now.set(4_999L);
+        assertThrows(IllegalStateException.class, () -> limiter.tryAcquire());
+
+        RateLimiter concurrent = new SlidingWindowCounterRateLimiter(100, 1_000, () -> 100L);
+        assertEquals(100, concurrentSuccesses(concurrent, 20, 20));
+    }
+
+    @Test
     void tokenBucketStartsFullRefillsGraduallyAndKeepsRemainderTime() {
         AtomicLong now = new AtomicLong(0L);
         RateLimiter bucket = new TokenBucketRateLimiter(3, 100, now::get);
@@ -123,6 +159,42 @@ class RateLimiterTest {
     }
 
     @Test
+    void leakyBucketStartsEmptyLeaksGraduallyAndKeepsRemainderTime() {
+        AtomicLong now = new AtomicLong(0L);
+        RateLimiter bucket = new LeakyBucketRateLimiter(3, 100, now::get);
+
+        assertTrue(bucket.tryAcquire(3), "初始水位为 0，可一次接住 capacity 个许可");
+        assertFalse(bucket.tryAcquire(1));
+        now.set(99L);
+        assertFalse(bucket.tryAcquire(1), "不足一个漏出间隔");
+        now.set(250L);
+        assertTrue(bucket.tryAcquire(2), "经过两个间隔漏掉 2 个：水位 1 → 再接 2 个");
+        assertFalse(bucket.tryAcquire(1));
+        now.set(300L);
+        assertTrue(bucket.tryAcquire(1), "250ms 时剩余的半个间隔必须保留到 300ms");
+        assertFalse(bucket.tryAcquire(1));
+        now.set(10_000L);
+        assertTrue(bucket.tryAcquire(3), "长期空闲后水位漏空，可再次接住 capacity 个");
+        assertFalse(bucket.tryAcquire(1));
+        now.set(10_099L);
+        assertFalse(bucket.tryAcquire(1));
+        now.set(10_100L);
+        assertTrue(bucket.tryAcquire(1));
+    }
+
+    @Test
+    void leakyBucketRejectsClockRollbackAndIsThreadSafe() throws Exception {
+        AtomicLong now = new AtomicLong(5_000L);
+        RateLimiter bucket = new LeakyBucketRateLimiter(10, 100, now::get);
+        assertTrue(bucket.tryAcquire());
+        now.set(4_999L);
+        assertThrows(IllegalStateException.class, () -> bucket.tryAcquire());
+
+        RateLimiter concurrent = new LeakyBucketRateLimiter(100, 1_000, () -> 100L);
+        assertEquals(100, concurrentSuccesses(concurrent, 20, 20));
+    }
+
+    @Test
     void allLimitersValidateArguments() {
         AtomicLong now = new AtomicLong(0L);
         assertThrows(IllegalArgumentException.class, () -> new FixedWindowRateLimiter(0, 1_000, now::get));
@@ -134,10 +206,22 @@ class RateLimiterTest {
         assertThrows(IllegalArgumentException.class, () -> new TokenBucketRateLimiter(0, 100, now::get));
         assertThrows(IllegalArgumentException.class, () -> new TokenBucketRateLimiter(1, 0, now::get));
         assertThrows(NullPointerException.class, () -> new TokenBucketRateLimiter(1, 100, null));
+        assertThrows(IllegalArgumentException.class, () -> new LeakyBucketRateLimiter(0, 100, now::get));
+        assertThrows(IllegalArgumentException.class, () -> new LeakyBucketRateLimiter(1, 0, now::get));
+        assertThrows(NullPointerException.class, () -> new LeakyBucketRateLimiter(1, 100, null));
+        assertThrows(IllegalArgumentException.class, () -> new SlidingWindowCounterRateLimiter(0, 1_000, now::get));
+        assertThrows(IllegalArgumentException.class, () -> new SlidingWindowCounterRateLimiter(1, 0, now::get));
+        assertThrows(NullPointerException.class, () -> new SlidingWindowCounterRateLimiter(1, 1_000, null));
 
         RateLimiter fixed = new FixedWindowRateLimiter(10, 1_000, now::get);
         assertThrows(IllegalArgumentException.class, () -> fixed.tryAcquire(0));
         assertThrows(IllegalArgumentException.class, () -> fixed.tryAcquire(-1));
+        RateLimiter leaky = new LeakyBucketRateLimiter(10, 100, now::get);
+        assertThrows(IllegalArgumentException.class, () -> leaky.tryAcquire(0));
+        assertThrows(IllegalArgumentException.class, () -> leaky.tryAcquire(-1));
+        RateLimiter counter = new SlidingWindowCounterRateLimiter(10, 1_000, now::get);
+        assertThrows(IllegalArgumentException.class, () -> counter.tryAcquire(0));
+        assertThrows(IllegalArgumentException.class, () -> counter.tryAcquire(-1));
     }
 
     private static int concurrentSuccesses(RateLimiter limiter, int threads, int attemptsPerThread) throws Exception {
