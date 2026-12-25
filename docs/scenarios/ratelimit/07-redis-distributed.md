@@ -182,6 +182,14 @@ Redis 不可用、超时或脚本报错时，必须显式选择策略：
 - **架构边界**：Redis 是限流正确性的权威状态；Kafka 只做异步旁路（审计、监控、计费），不参与判定，也不要在 `tryAcquire` 里阻塞等待发送结果。Kafka 不可用时放行结果不受影响。
 - **测试地址**：Redis 默认 `111.228.10.93:6379/15`（`RedisSupport`），Kafka 默认 `111.228.10.93:9092`（`KafkaSupport`）；凭据全部走环境变量。
 
+**02-F 分布式令牌桶 · 流程图与示意图**
+
+![02-F 分布式令牌桶流程图与 Redis 桶示意图](../../diagrams/ratelimit/rl-07-redis-token-bucket.svg)
+
+**02-G 分布式滑动窗口 · 流程图与示意图**
+
+![02-G 分布式滑动窗口流程图与 ZSET 示意图](../../diagrams/ratelimit/rl-08-redis-sliding-window.svg)
+
 **手撕步骤建议**：
 
 1. 先看 `RedisTokenBucketRateLimiter` 的 Javadoc 契约，写 Lua 脚本完成「取 Redis TIME → 补令牌并保留余数 → 判断 → 扣减/写回」，用 `RedisSupport.execute(client -> client.getScript().eval(...))` 执行；

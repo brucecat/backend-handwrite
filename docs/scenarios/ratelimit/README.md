@@ -31,6 +31,14 @@
 - **事件发布**：[`RateLimitEvent`](../../../src/main/java/com/backend/essentials/ratelimit/distributed/RateLimitEvent.java) + [`KafkaRateLimitEventPublisher`](../../../src/main/java/com/backend/essentials/ratelimit/distributed/KafkaRateLimitEventPublisher.java) 把放行/拒绝决策异步写入 Kafka 供审计/监控；Kafka 失败或积压不得影响 `tryAcquire` 判定。
 - 详细契约与实现提示见 [`distributed` 包说明](../../../src/main/java/com/backend/essentials/ratelimit/distributed/package-info.java) 与 [`07-redis-distributed.md`](07-redis-distributed.md)。
 
+**02-F 分布式令牌桶 · 流程图与示意图**
+
+![02-F 分布式令牌桶流程图与 Redis 桶示意图](../../diagrams/ratelimit/rl-07-redis-token-bucket.svg)
+
+**02-G 分布式滑动窗口 · 流程图与示意图**
+
+![02-G 分布式滑动窗口流程图与 ZSET 示意图](../../diagrams/ratelimit/rl-08-redis-sliding-window.svg)
+
 ### 做题判定与修复记录（2026-12-25）
 
 `mvn -q test -Dtest=RateLimiterTest`：**11 项运行，11 通过，0 失败，0 错误**（连续运行 10 次均通过）。

@@ -66,6 +66,19 @@
   - [`KafkaSupport`](src/main/java/com/backend/essentials/kafka/KafkaSupport.java)：Producer / Admin 单例、Consumer 工厂、`send` / `sendAsync` / `poll` / `ensureTopic` / `deleteTopic` / `listTopics` / `ping` / `shutdown`；环境变量 `KAFKA_BOOTSTRAP_SERVERS`、`KAFKA_CLIENT_ID`、`KAFKA_GROUP_ID` 等。
   - [`KafkaSupportDemo`](src/main/java/com/backend/essentials/kafka/KafkaSupportDemo.java)：建 topic → 发送 → 消费 → 清理的冒烟 Demo。
   - [`RateLimitEvent`](src/main/java/com/backend/essentials/ratelimit/distributed/RateLimitEvent.java) + [`KafkaRateLimitEventPublisher`](src/main/java/com/backend/essentials/ratelimit/distributed/KafkaRateLimitEventPublisher.java)：限流决策事件的 Kafka 异步发布器（审计/监控旁路）；Kafka 不在限流关键路径，失败或积压不得改变放行判定。
+
+**02-F 分布式令牌桶 · 流程图与示意图**
+
+<p align="center">
+  <a href="docs/diagrams/ratelimit/rl-07-redis-token-bucket.svg"><img src="docs/diagrams/ratelimit/rl-07-redis-token-bucket.svg" alt="02-F 分布式令牌桶流程图与 Redis 桶示意图" width="860"></a>
+</p>
+
+**02-G 分布式滑动窗口 · 流程图与示意图**
+
+<p align="center">
+  <a href="docs/diagrams/ratelimit/rl-08-redis-sliding-window.svg"><img src="docs/diagrams/ratelimit/rl-08-redis-sliding-window.svg" alt="02-G 分布式滑动窗口流程图与 ZSET 示意图" width="860"></a>
+</p>
+
 - **运行与验收**：
   ```bash
   mvn -q -DskipTests test-compile
@@ -109,7 +122,7 @@ java -cp target/classes com.backend.essentials.consistenthash.ProductionWeighted
 
 ## 算法流程图
 
-> 覆盖 **9 大专题 / 原有 13 个核心题型**；不管该题是 `TODO` 还是已实现，核心算法都画了流程图。每张图都对应源码里的 Javadoc 契约，点击图片可单独打开 SVG；分布式限流 02-F / 02-G 的说明见上方「分布式限流扩展」；更细的场景分析见 [场景手册总览](docs/scenarios/README.md)。
+> 覆盖 **9 大专题 / 原有 13 个核心题型**；不管该题是 `TODO` 还是已实现，核心算法都画了流程图。每张图都对应源码里的 Javadoc 契约，点击图片可单独打开 SVG；分布式限流 02-F / 02-G 的流程图与示意图见上方「分布式限流扩展」；更细的场景分析见 [场景手册总览](docs/scenarios/README.md)。
 
 ### 01 一致性哈希
 
