@@ -82,7 +82,7 @@ public final class FixedWindowRateLimiter implements RateLimiter {
     public boolean tryAcquire(int permits) {
         // 申请许可必须 > 0
         if (permits <= 0) {
-            return false;
+            throw new IllegalArgumentException("permits must be > 0");
         }
 
         long now = clockMillis.getAsLong();
