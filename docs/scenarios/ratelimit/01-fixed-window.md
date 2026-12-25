@@ -2,7 +2,7 @@
 
 > **一句话**：时间轴按固定长度切成窗口，每个窗口独立计数；当前窗口计数到上限就拒绝（429）。
 >
-> 所属专题：[限流器](README.md) · 对应实现：[`FixedWindowRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/FixedWindowRateLimiter.java)（已有题，待手撕）· 验收：[`RateLimiterTest`](../../../src/test/java/com/backend/essentials/ratelimit/RateLimiterTest.java)
+> 所属专题：[限流器](README.md) · 对应实现：[`FixedWindowRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/FixedWindowRateLimiter.java)（02-A，已手写实现，验收通过 ✓；`tryAcquire(0/-1)` 已按契约抛 `IllegalArgumentException`）· 验收：[`RateLimiterTest`](../../../src/test/java/com/backend/essentials/ratelimit/RateLimiterTest.java)
 
 ![场景 01 流程图：固定窗口计数](../../diagrams/ratelimit/rl-01-fixed-window.svg)
 

@@ -2,7 +2,7 @@
 
 > **一句话**：只保存 `tokens` 与 `last` 两份状态；请求到达时按经过时间补令牌，再看够不够扣。容量控制突发，速率控制平均。
 >
-> 所属专题：[限流器](README.md) · 对应实现：[`TokenBucketRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/TokenBucketRateLimiter.java)（已有题，待手撕）· 验收：[`RateLimiterTest`](../../../src/test/java/com/backend/essentials/ratelimit/RateLimiterTest.java)
+> 所属专题：[限流器](README.md) · 对应实现：[`TokenBucketRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/TokenBucketRateLimiter.java)（02-C，已手写实现，验收通过 ✓；`permits <= 0` 现抛 `IllegalArgumentException`，`permits > capacity` 返回 `false`）· 验收：[`RateLimiterTest`](../../../src/test/java/com/backend/essentials/ratelimit/RateLimiterTest.java)
 
 ![场景 05 流程图：令牌桶](../../diagrams/ratelimit/rl-05-token-bucket.svg)
 

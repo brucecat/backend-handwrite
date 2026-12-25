@@ -2,7 +2,7 @@
 
 > **一句话**：桶是 FIFO 队列，容量 B 决定能缓冲多少突发，速率 r 决定稳定输出；队列满就拒绝新请求。
 >
-> 所属专题：[限流器](README.md) · 对应题型：[`LeakyBucketRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/LeakyBucketRateLimiter.java)（02-D，TODO 骨架，待手撕）· 验收：[`RateLimiterTest`](../../../src/test/java/com/backend/essentials/ratelimit/RateLimiterTest.java)
+> 所属专题：[限流器](README.md) · 对应题型：[`LeakyBucketRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/LeakyBucketRateLimiter.java)（02-D，已手写实现，验收通过 ✓）· 验收：[`RateLimiterTest`](../../../src/test/java/com/backend/essentials/ratelimit/RateLimiterTest.java)
 
 ![场景 04 流程图：漏桶](../../diagrams/ratelimit/rl-04-leaky-bucket.svg)
 
@@ -47,7 +47,7 @@
   - 排队等待（阻塞到能输出）：用条件变量或调度器；注意超时/取消，避免请求在队里等太久。
 - 并发：入队、出队、时间判断需要锁或原子操作；出队时要唤醒等待的消费者（如果采用阻塞语义）。
 
-本仓库新增的手写题 [`LeakyBucketRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/LeakyBucketRateLimiter.java)（02-D）采用**水位 / 计量版**（policing），不引入排队延迟，契约要点：
+本仓库新增的手写题 [`LeakyBucketRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/LeakyBucketRateLimiter.java)（02-D）采用**水位 / 计量版**（policing），不引入排队延迟，现已由你手写实现（不可变 `State` + `AtomicReference` CAS），契约要点：
 
 - 初始水位为 0；每经过一个完整的 `leakIntervalMillis` 漏出 1 个许可，未满一个间隔的剩余时间保留；
 - `tryAcquire(permits)` 先按经过时间漏水，再判断 `level + permits <= capacity`：成功则 `level += permits`，失败时水位不变；

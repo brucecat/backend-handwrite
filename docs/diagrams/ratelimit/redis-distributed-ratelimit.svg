@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1061.5" width="1280" height="1061.5" role="img" aria-labelledby="doc-title doc-desc" xml:lang="zh-CN">
+<title id="doc-title">Redis 分布式限流：多实例共享同一份计数状态</title>
+<desc id="doc-desc">SCENARIO 07  ·  REDIS RATE LIMITING：Redis 分布式限流：多实例共享同一份计数状态。本地内存限流在多副本下各算各的；把状态放到 Redis，用 Lua / Redisson 原子完成「读状态 → 判定 → 写回」。</desc>
+<defs>
+<marker id="arrow-rl" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1D4ED8"/></marker>
+<marker id="arrow-gray" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94A3B8"/></marker>
+<marker id="arrow-red" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#DC2626"/></marker>
+<linearGradient id="panel-top-rl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1D4ED8" stop-opacity="0.10"/><stop offset="1" stop-color="#1D4ED8" stop-opacity="0"/></linearGradient>
+</defs>
+<g font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC','Segoe UI',sans-serif">
+<rect width="1280" height="1061.5" fill="#F1F5F9"/>
+<circle cx="1210" cy="40" r="150" fill="#1D4ED8" opacity="0.05"/>
+<circle cx="40" cy="1031.5" r="130" fill="#94A3B8" opacity="0.045"/>
+<rect x="26" y="20" width="1228" height="1021.5" rx="28" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+<text x="64.0" y="66.0" font-size="12.5" fill="#1D4ED8" font-weight="700" text-anchor="start" letter-spacing="1.8">SCENARIO 07  ·  REDIS RATE LIMITING</text>
+<rect x="1144.0" y="44" width="72.0" height="32" rx="16" fill="#1D4ED8"/>
+<text x="1180.0" y="64.7" font-size="13.5" fill="#FFFFFF" font-weight="700" text-anchor="middle">限流器</text>
+<text x="64.0" y="112.0" font-size="32" fill="#0F172A" font-weight="700" text-anchor="start">Redis 分布式限流：多实例共享同一份计数状态</text>
+<text x="64.0" y="170.0" font-size="15" fill="#475569" font-weight="400" text-anchor="start">本地内存限流在多副本下各算各的；把状态放到 Redis，用 Lua / Redisson 原子完成「读状态 → 判定 → 写回」。</text>
+<rect x="64" y="194" width="52" height="4" rx="2" fill="#1D4ED8"/>
+<rect x="64" y="194" width="1152" height="4" rx="2" fill="url(#panel-top-rl)"/>
+<rect x="64.0" y="214.0" width="664.0" height="88.5" rx="14.0" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.3"/>
+<rect x="67.0" y="228.0" width="5.0" height="60.5" rx="2.5" fill="#1D4ED8"/>
+<circle cx="97.0" cy="245.0" r="13.0" fill="#1D4ED8"/>
+<text x="97.0" y="250.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+<text x="118.0" y="251.0" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">请求进入网关 / 服务</text>
+<text x="118.0" y="276.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">鉴权得到 tenant / userId / API Key；路由匹配得到 routeId、算法类型。</text>
+<line x1="396.0" y1="302.5" x2="396.0" y2="322.5" stroke="#1D4ED8" stroke-width="2.4" marker-end="url(#arrow-rl)" stroke-linecap="round"/>
+<rect x="64.0" y="324.5" width="664.0" height="111.0" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.3"/>
+<rect x="67.0" y="338.5" width="5.0" height="83.0" rx="2.5" fill="#1D4ED8"/>
+<circle cx="97.0" cy="355.5" r="13.0" fill="#1D4ED8"/>
+<text x="97.0" y="360.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
+<text x="118.0" y="361.5" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">生成限流 key</text>
+<text x="118.0" y="386.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">RedisSupport.key(tenantId, routeId, algorithm)</text>
+<text x="118.0" y="409.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">例：backend-handwrite:ratelimit:tenant:42:chat:tokenBucket</text>
+<line x1="396.0" y1="435.5" x2="396.0" y2="455.5" stroke="#1D4ED8" stroke-width="2.4" marker-end="url(#arrow-rl)" stroke-linecap="round"/>
+<rect x="64.0" y="457.5" width="664.0" height="88.5" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.3"/>
+<rect x="67.0" y="471.5" width="5.0" height="60.5" rx="2.5" fill="#1D4ED8"/>
+<circle cx="97.0" cy="488.5" r="13.0" fill="#1D4ED8"/>
+<text x="97.0" y="493.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
+<text x="118.0" y="494.5" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">本地预检（可选）</text>
+<text x="118.0" y="519.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">每实例先挡瞬时突发，减少 Redis 压力；不能替代全局权威计数。</text>
+<line x1="396.0" y1="546.0" x2="396.0" y2="566.0" stroke="#1D4ED8" stroke-width="2.4" marker-end="url(#arrow-rl)" stroke-linecap="round"/>
+<rect x="64.0" y="568.0" width="664.0" height="133.5" rx="14.0" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.3"/>
+<rect x="67.0" y="582.0" width="5.0" height="105.5" rx="2.5" fill="#D97706"/>
+<circle cx="97.0" cy="599.0" r="13.0" fill="#D97706"/>
+<text x="97.0" y="604.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">4</text>
+<text x="118.0" y="605.0" font-size="18" fill="#78350F" font-weight="700" text-anchor="start">Redis 原子判定（Lua / Redisson）</text>
+<text x="118.0" y="630.0" font-size="14.5" fill="#15803D" font-weight="700" text-anchor="start">读取</text>
+<text x="154.0" y="630.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">一次读取 tokens / last 或 count / windowStart。</text>
+<text x="118.0" y="652.5" font-size="14.5" fill="#15803D" font-weight="700" text-anchor="start">计算</text>
+<text x="154.0" y="652.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">按 Redis TIME 或单调时钟补充/折算；估算 + permits ≤ limit？</text>
+<text x="118.0" y="675.0" font-size="14.5" fill="#15803D" font-weight="700" text-anchor="start">写回</text>
+<text x="154.0" y="675.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">放行才写回新状态并设 EXPIRE；失败不改任何状态。</text>
+<line x1="396.0" y1="701.5" x2="396.0" y2="721.5" stroke="#1D4ED8" stroke-width="2.4" marker-end="url(#arrow-rl)" stroke-linecap="round"/>
+<rect x="64.0" y="723.5" width="664.0" height="111.0" rx="14.0" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.3"/>
+<rect x="67.0" y="737.5" width="5.0" height="83.0" rx="2.5" fill="#D97706"/>
+<circle cx="97.0" cy="754.5" r="13.0" fill="#D97706"/>
+<text x="97.0" y="759.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">5</text>
+<text x="118.0" y="760.5" font-size="18" fill="#78350F" font-weight="700" text-anchor="start">放行还是拒绝？</text>
+<text x="118.0" y="785.5" font-size="14.5" fill="#15803D" font-weight="700" text-anchor="start">放行</text>
+<text x="154.0" y="785.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">继续转发；记录剩余额度与耗时指标。</text>
+<text x="118.0" y="808.0" font-size="14.5" fill="#DC2626" font-weight="700" text-anchor="start">拒绝</text>
+<text x="154.0" y="808.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">返回 429 + Retry-After / 剩余额度；由调用方决定重试、等待或降级。</text>
+<line x1="396.0" y1="834.5" x2="396.0" y2="854.5" stroke="#1D4ED8" stroke-width="2.4" marker-end="url(#arrow-rl)" stroke-linecap="round"/>
+<rect x="64.0" y="856.5" width="664.0" height="111.0" rx="14.0" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.3"/>
+<rect x="67.0" y="870.5" width="5.0" height="83.0" rx="2.5" fill="#D97706"/>
+<circle cx="97.0" cy="887.5" r="13.0" fill="#D97706"/>
+<text x="97.0" y="892.5" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">6</text>
+<text x="118.0" y="893.5" font-size="18" fill="#78350F" font-weight="700" text-anchor="start">Redis 故障降级</text>
+<text x="118.0" y="918.5" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">明确 fail-open / fail-closed / 本地保守限流；不要默默全放行，也不要把 Redis 延迟算</text>
+<text x="118.0" y="941.0" font-size="14.5" fill="#475569" font-weight="400" text-anchor="start">成业务超时。</text>
+<rect x="756.0" y="214.0" width="460.0" height="753.5" rx="20.0" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.3"/>
+<text x="778.0" y="250.0" font-size="15.5" fill="#1E3A8A" font-weight="700" text-anchor="start">一眼看懂</text>
+<text x="778.0" y="273.0" font-size="12.5" fill="#64748B" font-weight="400" text-anchor="start">工具类已就绪，核心算法仍需你手撕</text>
+<rect x="778.0" y="305.0" width="416.0" height="172.0" rx="14.0" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.2"/>
+<text x="794.0" y="333.0" font-size="13" fill="#1E3A8A" font-weight="700" text-anchor="start">RedisSupport 提供了什么</text>
+<text x="794.0" y="358.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">· Redisson 单例客户端 + 连接池/超时/重试配置。</text>
+<text x="794.0" y="384.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">· 统一 key 前缀 backend-handwrite:ratelimit:。</text>
+<text x="794.0" y="410.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">· execute(...) 执行任意 Redis 操作；rateLimiter(name) 返回 Redisson</text>
+<text x="794.0" y="429.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">句柄；ping() 连通性探测。</text>
+<text x="794.0" y="455.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">· 不提供 RedisRateLimiter 实现，不放参考答案。</text>
+<rect x="778.0" y="487.0" width="416.0" height="139.0" rx="14.0" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.2"/>
+<text x="794.0" y="515.0" font-size="13" fill="#1E3A8A" font-weight="700" text-anchor="start">两条落地路径</text>
+<text x="794.0" y="540.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">· 路径 A：用 RedisSupport.rateLimiter(name) 拿 Redisson</text>
+<text x="794.0" y="559.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">RRateLimiter 句柄，自己按契约封装 setRate / tryAcquire。</text>
+<text x="794.0" y="585.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">· 路径 B：用 RedisSupport.execute(client -&gt; ... ) 执行自定义 Lua 脚</text>
+<text x="794.0" y="604.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">本，把固定窗口 / 滑动日志 / 令牌桶等算法搬到 Redis。</text>
+<rect x="778.0" y="625.0" width="416.0" height="229.0" rx="14.0" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.2"/>
+<text x="794.0" y="653.0" font-size="13" fill="#92400E" font-weight="700" text-anchor="start">设计要点</text>
+<text x="794.0" y="678.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">· 原子性：读状态、算额度、写回必须在同一 Lua / Redisson 调用里完</text>
+<text x="794.0" y="697.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">成。</text>
+<text x="794.0" y="723.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">· 时钟：优先 Redis TIME 或各实例 NTP 同步，别混用墙上时钟与本地</text>
+<text x="794.0" y="742.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">单调时钟。</text>
+<text x="794.0" y="768.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">· 热 key：大租户会打同一个 key；配合本地预检、合理 TTL、监控单</text>
+<text x="794.0" y="787.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">key QPS。</text>
+<text x="794.0" y="813.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">· key 规范：带前缀、带维度、带 TTL；Redis Cluster 下可用 hash tag</text>
+<text x="794.0" y="832.0" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">保证同槽。</text>
+<line x1="64" y1="1003.5" x2="1216" y2="1003.5" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="64.0" y="1031.5" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="start">对应工具类：redis/RedisSupport.java · Redisson 3.52.0 · 远端默认 111.228.10.93:6379/15</text>
+<text x="1216.0" y="1031.5" font-size="12" fill="#94A3B8" font-weight="400" text-anchor="end">后端常考 · 场景手册</text>
+</g>
+</svg>

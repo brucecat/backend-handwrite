@@ -3,32 +3,32 @@
 > **只给骨架、契约和验收测试，不放参考答案。**
 > 一套可编译、可运行、可用于面试前反复手撕的 Java 21 后端经典编码题。
 
-![Java](https://img.shields.io/badge/Java-21-orange) ![Maven](https://img.shields.io/badge/Maven-3.9%2B-blue) ![JUnit](https://img.shields.io/badge/JUnit-5.10.5-green) ![状态](https://img.shields.io/badge/status-待手撕-red)
+![Java](https://img.shields.io/badge/Java-21-orange) ![Maven](https://img.shields.io/badge/Maven-3.9%2B-blue) ![JUnit](https://img.shields.io/badge/JUnit-5.10.5-green) ![状态](https://img.shields.io/badge/status-练习中-orange)
 
 ## 这是什么
 
 `后端常考` 把后端面试里最常被要求手写的组件拆成独立专题：
 
-- **9 大专题、13 个待实现类、3 个接口、57 条 JUnit 5 验收测试**
-- 每个类都带有 `TODO` 和 `UnsupportedOperationException`，**当前没有实现**
+- **9 大专题、13 个实现类、3 个接口、57 条 JUnit 5 验收测试**（已完成 6 个类：一致性哈希 + 限流器 5 个；7 个类仍为 `TODO` 待手撕）
+- 未实现的类保留 `TODO` 和 `UnsupportedOperationException`，**不提供参考实现**
 - 每个专题都有明确的行为契约（Javadoc + 测试），你可以据此自己设计数据结构、并发控制与边界处理
 - 不依赖 Spring、Redis、Netty、Guava 等框架，只用 JDK 21 标准库 + JUnit
 - 每条测试都是“可运行规格”：不用问别人自己写得对不对，`mvn test` 会告诉你
 
-> **当前状态**：`mvn -q -DskipTests test-compile` 已通过（所有骨架和测试可编译）；直接执行 `mvn test` 会故意失败（未实现的专题保持 `TODO`）。全部变绿即表示你的实现满足本仓库验收契约。
+> **当前状态**：`mvn -q -DskipTests test-compile` 通过；`mvn test` 当前 57 项中 **17 通过、7 失败、33 错误**，40 项失败/错误全部来自其余 7 个类的 `TODO`；**限流器 11 项已全部通过**。
 >
-> **实现进度**：题目 01 一致性哈希已完成，`ConsistentHashTest` 6/6 通过；其余专题仍保持 TODO。同包下另有 4 个**学习 Demo / 诊断工具**（见下方「扩展实现」章节），均通过 Maven 编译并实测验证。
+> **实现进度**：题目 01 一致性哈希已完成，`ConsistentHashTest` 6/6 通过；限流器 5 个实现类已完成，`RateLimiterTest` **11/11 通过**（见下方「限流器做题判定与修复记录」）；其余 7 个类仍保持 `TODO`。同包下另有 4 个**学习 Demo / 诊断工具**（见下方「扩展实现」章节），均通过 Maven 编译并实测验证。
 
 ## 题目清单
 
 | 编号 | 专题 | 待手写类 / 接口 | 难度 | 验收测试 | 状态 |
 | --- | --- | --- | --- | --- | --- |
 | 01 | 一致性哈希 | [`ConsistentHash`](src/main/java/com/backend/essentials/consistenthash/ConsistentHash.java)、[`HashFunction`](src/main/java/com/backend/essentials/consistenthash/HashFunction.java) | ★★★ | [`ConsistentHashTest`](src/test/java/com/backend/essentials/consistenthash/ConsistentHashTest.java) | [x] |
-| 02-A | 限流器 · 固定窗口 | [`FixedWindowRateLimiter`](src/main/java/com/backend/essentials/ratelimit/FixedWindowRateLimiter.java)、[`RateLimiter`](src/main/java/com/backend/essentials/ratelimit/RateLimiter.java) | ★★ | [`RateLimiterTest`](src/test/java/com/backend/essentials/ratelimit/RateLimiterTest.java) | [ ] |
-| 02-B | 限流器 · 滑动窗口日志 | [`SlidingWindowRateLimiter`](src/main/java/com/backend/essentials/ratelimit/SlidingWindowRateLimiter.java) | ★★★ | 同上 | [ ] |
-| 02-C | 限流器 · 令牌桶 | [`TokenBucketRateLimiter`](src/main/java/com/backend/essentials/ratelimit/TokenBucketRateLimiter.java) | ★★★ | 同上 | [ ] |
-| 02-D | 限流器 · 漏桶（水位版） | [`LeakyBucketRateLimiter`](src/main/java/com/backend/essentials/ratelimit/LeakyBucketRateLimiter.java) | ★★ | 同上 | [ ] |
-| 02-E | 限流器 · 滑动窗口计数 | [`SlidingWindowCounterRateLimiter`](src/main/java/com/backend/essentials/ratelimit/SlidingWindowCounterRateLimiter.java) | ★★★ | 同上 | [ ] |
+| 02-A | 限流器 · 固定窗口 | [`FixedWindowRateLimiter`](src/main/java/com/backend/essentials/ratelimit/FixedWindowRateLimiter.java)、[`RateLimiter`](src/main/java/com/backend/essentials/ratelimit/RateLimiter.java) | ★★ | [`RateLimiterTest`](src/test/java/com/backend/essentials/ratelimit/RateLimiterTest.java) | [x] |
+| 02-B | 限流器 · 滑动窗口日志 | [`SlidingWindowRateLimiter`](src/main/java/com/backend/essentials/ratelimit/SlidingWindowRateLimiter.java) | ★★★ | 同上 | [x] |
+| 02-C | 限流器 · 令牌桶 | [`TokenBucketRateLimiter`](src/main/java/com/backend/essentials/ratelimit/TokenBucketRateLimiter.java) | ★★★ | 同上 | [x] |
+| 02-D | 限流器 · 漏桶（水位版） | [`LeakyBucketRateLimiter`](src/main/java/com/backend/essentials/ratelimit/LeakyBucketRateLimiter.java) | ★★ | 同上 | [x] |
+| 02-E | 限流器 · 滑动窗口计数 | [`SlidingWindowCounterRateLimiter`](src/main/java/com/backend/essentials/ratelimit/SlidingWindowCounterRateLimiter.java) | ★★★ | 同上 | [x] |
 | 03 | 自研有界线程池 | [`SimpleThreadPool`](src/main/java/com/backend/essentials/pool/SimpleThreadPool.java)、[`RejectedExecutionHandler`](src/main/java/com/backend/essentials/pool/RejectedExecutionHandler.java) | ★★★★★ | [`SimpleThreadPoolTest`](src/test/java/com/backend/essentials/pool/SimpleThreadPoolTest.java) | [ ] |
 | 04 | LRU 缓存（O(1)） | [`LruCache`](src/main/java/com/backend/essentials/cache/LruCache.java) | ★★ | [`LruCacheTest`](src/test/java/com/backend/essentials/cache/LruCacheTest.java) | [ ] |
 | 05 | LFU 缓存（O(1)） | [`LfuCache`](src/main/java/com/backend/essentials/cache/LfuCache.java) | ★★★★ | [`LfuCacheTest`](src/test/java/com/backend/essentials/cache/LfuCacheTest.java) | [ ] |
@@ -38,6 +38,20 @@
 | 09 | 平滑加权轮询负载均衡 | [`SmoothWeightedRoundRobin`](src/main/java/com/backend/essentials/loadbalance/SmoothWeightedRoundRobin.java) | ★★★ | [`SmoothWeightedRoundRobinTest`](src/test/java/com/backend/essentials/loadbalance/SmoothWeightedRoundRobinTest.java) | [ ] |
 
 完成一项就把状态勾成 `[x]` 并提交一次，让提交历史记录你的手撕过程。
+
+### 限流器做题判定与修复记录（2026-12-25）
+
+> 最终结果：`mvn -q test -Dtest=RateLimiterTest` **11 项全部通过**（连续运行 10 次均通过）。限流器 5 个类均已手写完成并通过验收。
+
+| 题型 | 实现 | 测试结果 | 判定 | 本轮修复 / 备注 |
+| --- | --- | --- | --- | --- |
+| 02-A 固定窗口 | `WindowState` + `AtomicReference` CAS | 3/3 相关断言通过 | ✅ **通过** | `tryAcquire(permits <= 0)` 由返回 `false` 改为抛 `IllegalArgumentException`（原 `allLimitersValidateArguments:217` 失败） |
+| 02-B 滑动窗口日志 | `ConcurrentLinkedQueue` 存时间戳 | 2/2 通过 | ✅ **通过** | `tryAcquire` 加 `synchronized`，把清理、计数判断、写入 `permits` 个时间戳变为整体原子（原并发 101/103 ≠ 100） |
+| 02-C 令牌桶 | 多 `AtomicLong` + CAS 自旋 | 2/2 通过 | ✅ **通过** | 拆分参数校验：`permits <= 0` 抛 `IllegalArgumentException`，`permits > capacity` 才返回 `false`；可继续考虑把多原子变量收敛为不可变快照一次性 CAS |
+| 02-D 漏桶（水位版） | 不可变 `State` + `AtomicReference` CAS | 2/2 通过；参数校验通过 | ✅ **通过** | 无改动 |
+| 02-E 滑动窗口计数 | `AtomicLong` 状态 + 窗口 CAS | 2/2 通过；参数校验通过 | ✅ **通过** | 修复 02-A 后并发用例暴露 101≠100，`tryAcquire` 加 `synchronized` 后通过；可继续考虑改为不可变快照一次性 CAS |
+
+**修复小结**：`FixedWindowRateLimiter` 和 `TokenBucketRateLimiter` 的参数校验对齐了 `RateLimiter` 接口契约；`SlidingWindowRateLimiter` 与 `SlidingWindowCounterRateLimiter` 用方法级 `synchronized` 保证多步状态转换的原子性。修复后 `allLimitersValidateArguments` 继续执行到 02-D / 02-E 的断言也全部通过。
 
 ### 扩展实现（专题 01 延伸实战）
 
@@ -62,15 +76,15 @@ java -cp target/classes com.backend.essentials.consistenthash.ProductionWeighted
 
 ### 场景手册（带流程图）
 
-把题目放回真实场景里读：[**docs/scenarios/README.md**](docs/scenarios/README.md)（3 个专题、13 个场景，每个场景一张 SVG 流程图）。
+把题目放回真实场景里读：[**docs/scenarios/README.md**](docs/scenarios/README.md)（3 个专题、14 个场景，每个场景一张 SVG 流程图）。
 
 | 专题 | 场景 | 手册 |
 | --- | --- | --- |
 | 01 一致性哈希 | key 亲和 / 节点下线迁移 / 30-70 加权三方案 / 哈希倾斜诊断 / 生产化动态换环 | [一致性哈希场景手册](docs/scenarios/consistenthash/README.md) |
-| 02 限流器 | 固定窗口 / 滑动日志 / 滑动计数 / 漏桶 / 令牌桶 / 选型决策 | [限流器场景手册](docs/scenarios/ratelimit/README.md) |
+| 02 限流器 | 固定窗口 / 滑动日志 / 滑动计数 / 漏桶 / 令牌桶 / 选型决策 / Redis 分布式限流 | [限流器场景手册](docs/scenarios/ratelimit/README.md) |
 | 04 LRU | 基础 O(1) LRU / 带过期时间 TTL 的 LRU | [LRU 场景手册](docs/scenarios/cache/README.md) |
 
-> 图中已有的固定窗口、滑动窗口日志、令牌桶不重复建题；漏桶、滑动窗口计数已补为 TODO 题型（骨架 + 契约 + 验收测试，实现仍由你手撕）；LRU + TTL 仅补充场景解析与流程图。
+> 图中已有的固定窗口、滑动窗口日志、令牌桶不重复建题；漏桶、滑动窗口计数已补为 TODO 题型（骨架 + 契约 + 验收测试，实现仍由你手撕）；LRU + TTL 与 Redis 分布式限流仅补充场景解析与基础设施工具类，不提供限流核心实现。
 
 ## 算法流程图
 
@@ -135,6 +149,14 @@ java -cp target/classes com.backend.essentials.consistenthash.ProductionWeighted
 只保存 `tokens` 与 `last`；请求到达时按经过时间补令牌，`tokens < permits` 拒绝，否则扣减并放行。源码：[`TokenBucketRateLimiter`](src/main/java/com/backend/essentials/ratelimit/TokenBucketRateLimiter.java)。
 
 五种限流算法的选型决策见 [场景 06 · 限流算法怎么选](docs/scenarios/ratelimit/06-algorithm-selection.md)。
+
+#### Redis 分布式限流（场景扩展）
+
+<p align="center">
+  <a href="docs/diagrams/ratelimit/redis-distributed-ratelimit.svg"><img src="docs/diagrams/ratelimit/redis-distributed-ratelimit.svg" alt="Redis 分布式限流流程图" width="860"></a>
+</p>
+
+多实例部署时，本地内存计数器各算各的；把状态放到 Redis，用 Lua / Redisson 一次原子完成「读状态 → 判定 → 写回」。已引入 `org.redisson:redisson:3.52.0` 并封装 [`RedisSupport`](src/main/java/com/backend/essentials/redis/RedisSupport.java)（默认连接 `111.228.10.93:6379/15`，密码通过 `REDIS_PASSWORD` 环境变量注入）。详见 [场景 07 · Redis 分布式限流](docs/scenarios/ratelimit/07-redis-distributed.md)；限流核心算法仍由你手撕。
 
 ### 03 自研有界线程池
 
@@ -247,6 +269,7 @@ mvn test
     ├── main/java/com/backend/essentials/
     │   ├── consistenthash/         # 01 一致性哈希
     │   ├── ratelimit/              # 02 固定窗口 / 滑动窗口日志 / 滑动窗口计数 / 漏桶 / 令牌桶
+    │   ├── redis/                  # Redis / Redisson 连接与 key 工具（不支持算法实现）
     │   ├── pool/                   # 03 自研线程池
     │   ├── cache/                  # 04 LRU、05 LFU
     │   ├── bloom/                  # 06 布隆过滤器
@@ -305,7 +328,7 @@ mvn test
 - **令牌桶**：初始桶是否满？小数时间间隔的余量如何保留？令牌不足时失败是否消耗令牌？
 - 全部线程安全；构造参数与 `permits <= 0` 校验；注入时钟便于确定性测试。
 - 追问：漏桶和令牌桶区别？固定窗口计数与滑动窗口计数如何处理临界问题？分布式场景怎样用 Redis Lua 实现？
-- 场景与流程图：[限流器场景手册](docs/scenarios/ratelimit/README.md)（图中 5 种算法 + 选型决策）
+- 场景与流程图：[限流器场景手册](docs/scenarios/ratelimit/README.md)（图中 5 种算法 + 选型决策 + Redis 分布式限流）
 
 ### 03 自研线程池
 
@@ -360,8 +383,8 @@ mvn test
 
 ## 状态说明与后续
 
-- 当前仓库是**练习起步状态**：只有题目、接口、骨架与测试，**不含任何参考解法**。
-- 如果把全部 57 条测试写完并全部通过，可把 README 顶部状态改成 `全部手撕完成`，并保留你的实现提交。
+- 当前仓库是**练习进行中状态**：题目 01 一致性哈希已完成（6/6）；限流器 5 个类已完成，`RateLimiterTest` **11/11 通过**；其余 7 个类仍为 `TODO`。
+- 57 条测试中 **17 条通过**（一致性哈希 6 条 + 限流器 11 条）、40 条仍因未实现而失败/错误（7 失败 + 33 错误，全部来自其余专题的 `TODO`）。全部 57 条通过后，可把 README 顶部状态改成 `全部手撕完成`，并保留你的实现提交。
 - 如果需要继续练并发进阶题（读写锁、ReentrantLock、线程交替打印、Future/CompletableFuture、简易 RPC 等），可以新建 issue 或在 README 清单里追加专题后再写契约和测试。
 
 ## 练习文档

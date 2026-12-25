@@ -2,7 +2,7 @@
 
 > **一句话**：用「当前窗口已计数 + 上一窗口计数 × 还重叠的比例」来估算任意时刻的窗口用量；只保存两个计数器，`O(1)` 内存，换来近似。
 >
-> 所属专题：[限流器](README.md) · 对应题型：[`SlidingWindowCounterRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/SlidingWindowCounterRateLimiter.java)（02-E，TODO 骨架，待手撕）· 验收：[`RateLimiterTest`](../../../src/test/java/com/backend/essentials/ratelimit/RateLimiterTest.java)
+> 所属专题：[限流器](README.md) · 对应题型：[`SlidingWindowCounterRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/SlidingWindowCounterRateLimiter.java)（02-E，已手写实现，验收通过 ✓；`tryAcquire` 已加 `synchronized`）· 验收：[`RateLimiterTest`](../../../src/test/java/com/backend/essentials/ratelimit/RateLimiterTest.java)
 >
 > 提醒：现有 `SlidingWindowRateLimiter` 是滑动窗口**日志**，不是本页的滑动窗口计数。
 
@@ -65,13 +65,15 @@ limit 先假设为 7：
 
 ## 题型契约（已写入 Javadoc）
 
-仓库已新增 [`SlidingWindowCounterRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/SlidingWindowCounterRateLimiter.java) 的 TODO 骨架，并在 [`RateLimiterTest`](../../../src/test/java/com/backend/essentials/ratelimit/RateLimiterTest.java) 中加入了验收测试；实现仍由你自己手撕。契约要点：
+[`SlidingWindowCounterRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/SlidingWindowCounterRateLimiter.java) 已由你手写实现，[`RateLimiterTest`](../../../src/test/java/com/backend/essentials/ratelimit/RateLimiterTest.java) 中相关测试通过（2/2，且构造与 `permits <= 0` 校验单独检查通过）。契约要点：
 
 - 构造参数：`limit >= 1`、`windowMillis >= 1`、`clockMillis != null`。
 - `tryAcquire(permits)`：`permits <= 0` 抛 `IllegalArgumentException`；一次申请多个许可要么全成、要么全不成，失败不改变任何计数。
 - 时钟回拨抛 `IllegalStateException`；首次调用时记录当前窗口。
 - 窗口换到下一窗时 `previousCount = 旧 currentCount`、`currentCount = 0`；一次跨过多个窗口时 `previousCount` 必须清零，而不是沿用陈旧计数。
 - 用 `double` 计算 `estimated = currentCount + previousCount × (1 − elapsedFraction)`，仅当 `estimated + permits <= limit` 时放行（`== limit` 也放行）；比较时不要四舍五入。
+
+**代码走读提示**：当前实现把 `currentWindowIndex / previousCount / currentCount / lastTime` 拆成多个 `AtomicLong`，窗口迁移与「估算 + 增加」不是同一个原子操作；现已用方法级 `synchronized` 保证多步状态转换的原子性并通过并发用例。后续仍建议改为不可变状态快照 + 单个 `AtomicReference` 的 CAS 自旋，以获得更细粒度的无锁并发。
 
 ## 边界与易错点
 

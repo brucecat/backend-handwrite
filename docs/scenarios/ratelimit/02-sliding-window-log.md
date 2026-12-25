@@ -2,7 +2,7 @@
 
 > **一句话**：每个成功发放的许可都记下时间戳；任意时刻淘汰过期时间戳，再比较「日志长度 + 本次申请」是否超过上限。
 >
-> 所属专题：[限流器](README.md) · 对应实现：[`SlidingWindowRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/SlidingWindowRateLimiter.java)（已有题，待手撕）· 验收：[`RateLimiterTest`](../../../src/test/java/com/backend/essentials/ratelimit/RateLimiterTest.java)
+> 所属专题：[限流器](README.md) · 对应实现：[`SlidingWindowRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/SlidingWindowRateLimiter.java)（02-B，已手写实现，验收通过 ✓；`tryAcquire` 已加 `synchronized`，并发恰好 100）· 验收：[`RateLimiterTest`](../../../src/test/java/com/backend/essentials/ratelimit/RateLimiterTest.java)
 
 ![场景 02 流程图：滑动窗口日志](../../diagrams/ratelimit/rl-02-sliding-log.svg)
 

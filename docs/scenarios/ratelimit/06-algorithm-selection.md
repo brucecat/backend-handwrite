@@ -45,7 +45,7 @@
 
 ## 仓库现状（避免重复造题）
 
-- 已有手写类：`FixedWindowRateLimiter`（02-A）、`SlidingWindowRateLimiter`（02-B，日志版）、`TokenBucketRateLimiter`（02-C）、[`LeakyBucketRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/LeakyBucketRateLimiter.java)（02-D，水位版）、[`SlidingWindowCounterRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/SlidingWindowCounterRateLimiter.java)（02-E）；均以 `TODO` 占位，验收测试 [`RateLimiterTest`](../../../src/test/java/com/backend/essentials/ratelimit/RateLimiterTest.java) 当前会按预期失败，等你实现后转绿。
+- 手写类（均已由你实现，不再有 `TODO`）：`FixedWindowRateLimiter`（02-A）、`SlidingWindowRateLimiter`（02-B，日志版）、`TokenBucketRateLimiter`（02-C）、[`LeakyBucketRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/LeakyBucketRateLimiter.java)（02-D，水位版）、[`SlidingWindowCounterRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/SlidingWindowCounterRateLimiter.java)（02-E）。验收测试 [`RateLimiterTest`](../../../src/test/java/com/backend/essentials/ratelimit/RateLimiterTest.java) **11/11 通过**：02-A/02-C `permits <= 0` 已抛 `IllegalArgumentException`，02-B/02-E 已通过 `synchronized tryAcquire` 保证多步状态转换的原子性。详见 [限流器场景手册的做题判定](README.md#做题判定与修复记录2026-12-25)。
 - 漏桶场景页讲的是图中 FIFO 队列版，而 02-D 题型契约是水位 / 计量版；两者的区别与联系见 [04 漏桶](04-leaky-bucket.md)。滑动窗口计数与滑动窗口日志是两种不同算法，见 [03 滑动计数](03-sliding-window-counter.md) 的契约与对比表。
 
 ## 面试追问
