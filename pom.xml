@@ -17,6 +17,7 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <junit.version>5.10.5</junit.version>
         <redisson.version>3.52.0</redisson.version>
+        <kafka-clients.version>3.9.2</kafka-clients.version>
     </properties>
 
     <dependencies>
@@ -30,6 +31,11 @@
             <groupId>org.redisson</groupId>
             <artifactId>redisson</artifactId>
             <version>${redisson.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.kafka</groupId>
+            <artifactId>kafka-clients</artifactId>
+            <version>${kafka-clients.version}</version>
         </dependency>
     </dependencies>
 
