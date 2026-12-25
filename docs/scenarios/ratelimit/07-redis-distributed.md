@@ -4,7 +4,7 @@
 >
 > 所属专题：[限流器](README.md) · 工具类：[`RedisSupport`](../../../src/main/java/com/backend/essentials/redis/RedisSupport.java) · 冒烟 Demo：[`RedisSupportDemo`](../../../src/main/java/com/backend/essentials/redis/RedisSupportDemo.java)
 >
-> **边界**：本页只交付 Redis 基础设施封装与场景解析；`RedisRateLimiter` 的具体算法实现仍由你自己手撕，不在仓库提供参考答案。
+> **边界**：本页只交付 Redis 基础设施封装与场景解析；`RedisRateLimiter` 的具体算法实现仍由你自己手撕，不在仓库提供参考答案。分布式令牌桶 02-F 与分布式滑动窗口 02-G 已在新包 `com.backend.essentials.ratelimit.distributed` 中提供 TODO 骨架、契约与验收测试（见 [限流器场景手册](README.md)）。
 
 ![Redis 分布式限流流程图](../../diagrams/ratelimit/redis-distributed-ratelimit.svg)
 
@@ -166,15 +166,29 @@ Redis 不可用、超时或脚本报错时，必须显式选择策略：
 
 同时给 Redis 调用设置连接超时、读超时、重试上限和熔断；不要把 Redis 延迟算进业务超时预算里无限叠加。
 
-## 手撕练习建议
+## 分布式限流扩展：Redis + Kafka 的落点（2026-12-25）
 
-你可以基于现有 5 个本地算法，自行新增一个 `RedisRateLimiter`（本仓库不提供实现）：
+新包 `com.backend.essentials.ratelimit.distributed` 已放好两道 TODO 题型与配套基础设施：
 
-1. 实现 `RateLimiter` 接口；
-2. 构造参数接收 `String keyPrefix`、`int limit`、`long windowMillis`、`RedisSupport` 或 `RedissonClient`；
-3. 把 `tryAcquire(int permits)` 的核心判定改成一次 Lua / Redisson 原子调用；
-4. 保持契约一致：`permits <= 0` 抛 `IllegalArgumentException`、多许可全有或全无、线程安全、失败不部分扣减；
-5. 在独立测试里连接本机或可控 Redis，并给每个测试 key 加唯一后缀与清理逻辑，避免污染共享 Redis。
+| 题型 | 骨架（TODO） | 验收测试 | 关键契约 |
+| --- | --- | --- | --- |
+| 02-F 分布式令牌桶 | [`RedisTokenBucketRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/distributed/RedisTokenBucketRateLimiter.java) | [`RedisTokenBucketRateLimiterTest`](../../../src/test/java/com/backend/essentials/ratelimit/distributed/RedisTokenBucketRateLimiterTest.java)（5 条） | 状态键 `RedisSupport.key("token-bucket", key)`；桶满初始化；每 `refillIntervalMillis` 补 1 个并保留余数时间；`permits <= 0` 抛 `IllegalArgumentException`；`permits > capacity` 返回 false；多许可全有或全无；用 Redis TIME + Lua/RScript 原子执行 |
+| 02-G 分布式滑动窗口 | [`RedisSlidingWindowRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/distributed/RedisSlidingWindowRateLimiter.java) | [`RedisSlidingWindowRateLimiterTest`](../../../src/test/java/com/backend/essentials/ratelimit/distributed/RedisSlidingWindowRateLimiterTest.java)（6 条） | 状态键 `RedisSupport.key("sliding-window", key)`；ZSET 滑动窗口日志精确版；窗口 `(now-window, now]`；`ZREMRANGEBYSCORE` 清理 `<= now-window`；`ZCARD + permits <= limit` 才写入 `permits` 条唯一成员；Redis TIME + Lua/RScript 原子执行 |
+
+**Kafka 工具类（同一台服务器 `111.228.10.93:9092`）**：
+
+- [`KafkaSupport`](../../../src/main/java/com/backend/essentials/kafka/KafkaSupport.java)：环境变量配置、共享 `KafkaProducer` / `AdminClient` 单例、`newConsumer(groupId)` 工厂、`send` / `sendAsync` / `poll` / `ensureTopic` / `deleteTopic` / `listTopics` / `ping` / `shutdown`；`KafkaSupportDemo` 可实跑建 topic → 发送 → 消费 → 删除。
+- [`RateLimitEvent`](../../../src/main/java/com/backend/essentials/ratelimit/distributed/RateLimitEvent.java) 与 [`KafkaRateLimitEventPublisher`](../../../src/main/java/com/backend/essentials/ratelimit/distributed/KafkaRateLimitEventPublisher.java)：放行/拒绝决策的异步审计事件，JSON 为 value、限流 key 为 message key。
+- **架构边界**：Redis 是限流正确性的权威状态；Kafka 只做异步旁路（审计、监控、计费），不参与判定，也不要在 `tryAcquire` 里阻塞等待发送结果。Kafka 不可用时放行结果不受影响。
+- **测试地址**：Redis 默认 `111.228.10.93:6379/15`（`RedisSupport`），Kafka 默认 `111.228.10.93:9092`（`KafkaSupport`）；凭据全部走环境变量。
+
+**手撕步骤建议**：
+
+1. 先看 `RedisTokenBucketRateLimiter` 的 Javadoc 契约，写 Lua 脚本完成「取 Redis TIME → 补令牌并保留余数 → 判断 → 扣减/写回」，用 `RedisSupport.execute(client -> client.getScript().eval(...))` 执行；
+2. 再实现 `RedisSlidingWindowRateLimiter`：ZSET 成员必须唯一（如 `now:UUID:序号`），`ZREMRANGEBYSCORE` 与 `ZCARD`、`ZADD` 都在同一脚本里；
+3. 构造校验与 `permits <= 0` 按 `RateLimiter` 契约抛 `IllegalArgumentException`，`permits > capacity/limit` 返回 false；
+4. 运行 `mvn test -Dtest="RedisTokenBucketRateLimiterTest,RedisSlidingWindowRateLimiterTest"`（依赖远端 Redis 可达，否则 JUnit Assumption 跳过），连续多跑几次验证并发稳定性；
+5. Kafka 旁路先用 `KafkaSupportDemo` 验证连通性，再通过 `KafkaRateLimitEventPublisher` 在限流判定之后异步发事件。
 
 ## 面试追问
 
@@ -185,6 +199,8 @@ Redis 不可用、超时或脚本报错时，必须显式选择策略：
 - 多租户场景下怎么设计 key、TTL 和 hash tag？
 - Redis 故障时选择 fail-open 还是 fail-closed？为什么很多系统会做「本地保守限流」？
 - 同一个租户同时限制 RPM、TPM、并发数时，如何避免多个 Redis 调用之间出现部分扣减？
+- 为什么分布式令牌桶/滑动窗口的「读 → 算 → 写」必须在一个 Lua/RScript 里完成？为什么统一使用 Redis TIME？
+- 为什么 Kafka 适合做限流事件的异步旁路而不适合放进限流判定的关键路径？
 
 ## 下一步
 

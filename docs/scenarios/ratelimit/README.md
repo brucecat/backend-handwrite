@@ -17,6 +17,20 @@
 
 另加一页选型决策：[06 限流算法怎么选](06-algorithm-selection.md)。
 
+### 分布式限流扩展（02-F / 02-G，TODO 待手撕）
+
+新增包 `com.backend.essentials.ratelimit.distributed`，把限流搬到「多实例共享 Redis 状态 + Kafka 异步事件」的架构：
+
+| 题型 | TODO 骨架 | 验收测试 | 要点 |
+| --- | --- | --- | --- |
+| 02-F 分布式令牌桶 | [`RedisTokenBucketRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/distributed/RedisTokenBucketRateLimiter.java) | [`RedisTokenBucketRateLimiterTest`](../../../src/test/java/com/backend/essentials/ratelimit/distributed/RedisTokenBucketRateLimiterTest.java)（5 条） | 状态键 `RedisSupport.key("token-bucket", key)`；Redis TIME + Lua/RScript 原子补令牌/判断/扣减；保留不足一个间隔的余数时间 |
+| 02-G 分布式滑动窗口 | [`RedisSlidingWindowRateLimiter`](../../../src/main/java/com/backend/essentials/ratelimit/distributed/RedisSlidingWindowRateLimiter.java) | [`RedisSlidingWindowRateLimiterTest`](../../../src/test/java/com/backend/essentials/ratelimit/distributed/RedisSlidingWindowRateLimiterTest.java)（6 条） | 状态键 `RedisSupport.key("sliding-window", key)`；ZSET 滑动窗口日志精确版，窗口 `(now-window, now]`；`ZREMRANGEBYSCORE` + `ZCARD` + 写入原子完成 |
+
+- **Redis 是权威状态**：`RedisSupport` 默认连接 `111.228.10.93:6379/15`，测试会通过 JUnit Assumption 检查可达性，每个测试使用唯一逻辑 key 并在结束后删除对应 Redis key；当前两套新测试共 11 条，因 TODO 全红属预期基线。
+- **Kafka 是异步旁路**：[`KafkaSupport`](../../../src/main/java/com/backend/essentials/kafka/KafkaSupport.java) 默认连接同机的 `111.228.10.93:9092`，提供 Producer/Admin 单例、Consumer 工厂、`send`/`sendAsync`/`poll`/`ensureTopic`/`deleteTopic`/`listTopics`/`ping`/`shutdown`；[`KafkaSupportDemo`](../../../src/main/java/com/backend/essentials/kafka/KafkaSupportDemo.java) 实跑建 topic → 发送 → 消费 → 清理。
+- **事件发布**：[`RateLimitEvent`](../../../src/main/java/com/backend/essentials/ratelimit/distributed/RateLimitEvent.java) + [`KafkaRateLimitEventPublisher`](../../../src/main/java/com/backend/essentials/ratelimit/distributed/KafkaRateLimitEventPublisher.java) 把放行/拒绝决策异步写入 Kafka 供审计/监控；Kafka 失败或积压不得影响 `tryAcquire` 判定。
+- 详细契约与实现提示见 [`distributed` 包说明](../../../src/main/java/com/backend/essentials/ratelimit/distributed/package-info.java) 与 [`07-redis-distributed.md`](07-redis-distributed.md)。
+
 ### 做题判定与修复记录（2026-12-25）
 
 `mvn -q test -Dtest=RateLimiterTest`：**11 项运行，11 通过，0 失败，0 错误**（连续运行 10 次均通过）。

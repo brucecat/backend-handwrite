@@ -30,6 +30,8 @@
 
 > 分布式扩展：[场景 07 · Redis 分布式限流](scenarios/ratelimit/07-redis-distributed.md) 与 [`RedisSupport`](../src/main/java/com/backend/essentials/redis/RedisSupport.java)（只给工具类，算法实现仍由你手撕）。
 
+> 分布式限流实战（TODO）：02-F [`RedisTokenBucketRateLimiter`](../src/main/java/com/backend/essentials/ratelimit/distributed/RedisTokenBucketRateLimiter.java)、02-G [`RedisSlidingWindowRateLimiter`](../src/main/java/com/backend/essentials/ratelimit/distributed/RedisSlidingWindowRateLimiter.java)，配套 [`KafkaSupport`](../src/main/java/com/backend/essentials/kafka/KafkaSupport.java) 与 [`KafkaRateLimitEventPublisher`](../src/main/java/com/backend/essentials/ratelimit/distributed/KafkaRateLimitEventPublisher.java)。
+
 - 固定窗口的临界突刺问题是什么？滑动窗口日志如何消除？代价是什么？
 - 滑动窗口为什么淘汰 `<= now - window` 的时间戳？多许可申请失败能不能扣部分额度？
 - 滑动窗口计数为什么只需要两格计数器？`estimated = curCount + prevCount × 重叠比例` 的假设是什么？为什么跨过多个空窗口后 `prevCount` 必须清零？
@@ -39,6 +41,9 @@
 - **复杂度**：五种实现每次申请均摊 O(1)；滑动窗口日志空间 O(limit)，固定窗口、滑动窗口计数、漏桶和令牌桶空间 O(1)。
 - **并发**：线程安全如何实现？生产中如何用 `System.nanoTime()` 而非墙上时钟？如果多机部署，内存限流有什么问题？
 - **常见追问**：漏桶 vs 令牌桶；固定窗口计数 vs 滑动窗口计数；Redis + Lua 分布式限流的设计要点（原子性、key TTL、时钟）。
+- **分布式令牌桶（02-F）**：Redis 状态怎么存？补令牌 + 判断 + 扣减为什么必须在一个 Lua/RScript 里原子完成？不足一个 `refillIntervalMillis` 的余数时间怎么保留？为什么必须用 Redis TIME 而不是各实例本地时钟？`permits > capacity` 和 `permits <= 0` 分别怎么处理？
+- **分布式滑动窗口（02-G）**：用 ZSET 做滑动窗口日志，score 和 member 分别存什么？`ZREMRANGEBYSCORE` 的清理边界为什么是 `<= now - windowMillis`？一次申请多个许可如何保证全有或全无？为什么 member 不能只用时间戳？
+- **Kafka 旁路**：Redis 负责正确性、Kafka 负责异步审计，为什么 Kafka 不能放在限流关键路径上？`KafkaSupport.sendAsync` 的失败/积压对 `tryAcquire` 应无影响；`KafkaSupport` 的 Producer 为什么可共享而复用 Consumer 必须每次新建？
 
 ### 03 自研线程池 · `SimpleThreadPool`
 
@@ -107,6 +112,8 @@
 | 02-C 令牌桶 | 已完成（CAS 自旋） | 是（2/2 + 参数校验已修） | 是 | 待自测 | 已补 `permits <= 0` 抛 IAE | 待二刷 |
 | 02-D 漏桶（水位版） | 已完成（不可变快照） | 是（2/2 + 校验） | 是 | 待自测 | 可补 | 待二刷 |
 | 02-E 滑动窗口计数 | 已完成（两格计数 + 同步） | 是（2/2 + 校验） | 是 | 待自测 | 已补并发原子性 | 待二刷 |
+| 02-F 分布式令牌桶（Redis） | 待手撕（TODO 骨架已就绪） | | | | | |
+| 02-G 分布式滑动窗口（Redis） | 待手撕（TODO 骨架已就绪） | | | | | |
 | 03 线程池 | | | | | | |
 | 04 LRU | | | | | | |
 | 05 LFU | | | | | | |
