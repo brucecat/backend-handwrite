@@ -73,6 +73,12 @@
   <a href="docs/diagrams/ratelimit/rl-07-redis-token-bucket.svg"><img src="docs/diagrams/ratelimit/rl-07-redis-token-bucket.svg" alt="02-F 分布式令牌桶流程图与 Redis 桶示意图" width="860"></a>
 </p>
 
+**02-F 代码执行流程图（Java 前置校验 + Redis Lua 原子区）**
+
+<p align="center">
+  <a href="docs/diagrams/ratelimit/rl-07-redis-token-bucket-flow.svg"><img src="docs/diagrams/ratelimit/rl-07-redis-token-bucket-flow.svg" alt="02-F Redis 令牌桶完整执行流程图" width="860"></a>
+</p>
+
 **02-G 分布式滑动窗口 · 流程图与示意图**
 
 <p align="center">

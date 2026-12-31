@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1032" width="960" height="1032" role="img" aria-labelledby="flow-title flow-desc" xml:lang="zh-CN">
+<title id="flow-title">02-F Redis 令牌桶 · 完整执行流程图</title>
+<desc id="flow-desc">Java 前置校验（permits ≤ 0 抛异常、permits &gt; capacity 返回 false）后，通过 RScript.eval 在 Redis 端原子执行 Lua 脚本：TIME 取服务器时钟、HMGET 读取并满桶初始化、按完整间隔补令牌并保留余数、判断 tokens 是否足够，足够则写回 tokens - permits 返回 1，不足则写回补充状态返回 0。</desc>
+<defs>
+<marker id="arrow-blue" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1D4ED8"/></marker>
+<marker id="arrow-teal" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0D9488"/></marker>
+<marker id="arrow-gray" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94A3B8"/></marker>
+</defs>
+<g font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC','Segoe UI',sans-serif">
+<rect width="960" height="1032" fill="#F1F5F9"/>
+<rect x="24" y="20" width="912" height="992" rx="24" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+<text x="56" y="64" font-size="12.5" fill="#1D4ED8" font-weight="700" letter-spacing="1.8">TOPIC 02-F  ·  EXECUTION FLOW</text>
+<text x="56" y="108" font-size="30" fill="#0F172A" font-weight="700">02-F Redis 令牌桶 · 完整执行流程图</text>
+<text x="56" y="146" font-size="15" fill="#475569">Java 前置校验 → RScript 提交 Lua → Redis 端原子补令牌 / 判断 / 扣减</text>
+<rect x="56" y="166" width="52" height="4" rx="2" fill="#1D4ED8"/>
+<rect x="116" y="166" width="788" height="4" rx="2" fill="#BFDBFE"/>
+
+<rect x="56" y="190" width="848" height="262" rx="16" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.3"/>
+<text x="80" y="218" font-size="14" fill="#1D4ED8" font-weight="700">Java 应用层 · 前置校验（不访问 Redis）</text>
+<rect x="220" y="236" width="520" height="52" rx="10" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4"/>
+<text x="480" y="269" font-size="16" fill="#0F172A" font-weight="700" text-anchor="middle">tryAcquire(permits) 入口</text>
+<line x1="480" y1="288" x2="480" y2="308" stroke="#1D4ED8" stroke-width="2.2" marker-end="url(#arrow-blue)" stroke-linecap="round"/>
+<rect x="220" y="310" width="520" height="52" rx="10" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.3"/>
+<text x="480" y="343" font-size="15" fill="#0F172A" text-anchor="middle">permits ≤ 0 → 抛 IllegalArgumentException</text>
+<line x1="480" y1="362" x2="480" y2="382" stroke="#1D4ED8" stroke-width="2.2" marker-end="url(#arrow-blue)" stroke-linecap="round"/>
+<rect x="220" y="384" width="520" height="52" rx="10" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.3"/>
+<text x="480" y="417" font-size="15" fill="#0F172A" text-anchor="middle">permits &gt; capacity → 返回 false（不访问 Redis）</text>
+
+<line x1="480" y1="452" x2="480" y2="490" stroke="#0D9488" stroke-width="2.2" marker-end="url(#arrow-teal)" stroke-linecap="round"/>
+<text x="496" y="476" font-size="13" fill="#475569">均通过 → 提交 Lua</text>
+
+<rect x="56" y="492" width="848" height="306" rx="16" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1.3"/>
+<text x="80" y="520" font-size="14" fill="#0D9488" font-weight="700">Redis 端 · RScript.eval(READ_WRITE) 执行 Lua，全程原子</text>
+<rect x="100" y="538" width="760" height="48" rx="10" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.3"/>
+<text x="480" y="569" font-size="15" fill="#0F172A" text-anchor="middle">TIME 取 Redis 服务器时钟 now（毫秒）</text>
+<line x1="480" y1="586" x2="480" y2="600" stroke="#0D9488" stroke-width="2.2" marker-end="url(#arrow-teal)" stroke-linecap="round"/>
+<rect x="100" y="602" width="760" height="48" rx="10" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.3"/>
+<text x="480" y="633" font-size="15" fill="#0F172A" text-anchor="middle">HMGET tokens / lastRefill；tokens 为 nil 则满桶初始化（capacity）</text>
+<line x1="480" y1="650" x2="480" y2="664" stroke="#0D9488" stroke-width="2.2" marker-end="url(#arrow-teal)" stroke-linecap="round"/>
+<rect x="100" y="666" width="760" height="48" rx="10" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.3"/>
+<text x="480" y="697" font-size="15" fill="#0F172A" text-anchor="middle">补完整间隔令牌；lastRefill 只推进整间隔，保留余数</text>
+<line x1="480" y1="714" x2="480" y2="728" stroke="#0D9488" stroke-width="2.2" marker-end="url(#arrow-teal)" stroke-linecap="round"/>
+<rect x="100" y="730" width="760" height="48" rx="10" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<text x="480" y="761" font-size="16" fill="#0F172A" font-weight="700" text-anchor="middle">tokens &lt; permits ?</text>
+
+<line x1="280" y1="778" x2="280" y2="826" stroke="#94A3B8" stroke-width="2.2" marker-end="url(#arrow-gray)" stroke-linecap="round"/>
+<text x="244" y="808" font-size="13" fill="#475569">是</text>
+<line x1="680" y1="778" x2="680" y2="826" stroke="#0D9488" stroke-width="2.2" marker-end="url(#arrow-teal)" stroke-linecap="round"/>
+<text x="696" y="808" font-size="13" fill="#475569">否</text>
+
+<rect x="100" y="828" width="360" height="64" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3"/>
+<text x="280" y="852" font-size="15" fill="#0F172A" font-weight="500" text-anchor="middle">写回补充状态，不扣减</text>
+<text x="280" y="875" font-size="13" fill="#64748B" text-anchor="middle">return 0 · 多许可全有或全无</text>
+
+<rect x="500" y="828" width="360" height="64" rx="10" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<text x="680" y="852" font-size="15" fill="#0F172A" font-weight="700" text-anchor="middle">HSET tokens - permits</text>
+<text x="680" y="875" font-size="13" fill="#0D9488" text-anchor="middle">return 1 · 一次性扣除</text>
+
+<path d="M 280 892 L 280 918 L 680 918 L 680 892" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>
+<line x1="480" y1="918" x2="480" y2="934" stroke="#1D4ED8" stroke-width="2.2" marker-end="url(#arrow-blue)" stroke-linecap="round"/>
+<rect x="310" y="936" width="340" height="52" rx="10" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.4"/>
+<text x="480" y="969" font-size="16" fill="#0F172A" font-weight="700" text-anchor="middle">result == 1 → true，否则 false</text>
+</g>
+</svg>
