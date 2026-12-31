@@ -30,7 +30,7 @@
 
 > 分布式扩展：[场景 07 · Redis 分布式限流](scenarios/ratelimit/07-redis-distributed.md) 与 [`RedisSupport`](../src/main/java/com/backend/essentials/redis/RedisSupport.java)（只给工具类，算法实现仍由你手撕）。
 
-> 分布式限流实战（TODO）：02-F [`RedisTokenBucketRateLimiter`](../src/main/java/com/backend/essentials/ratelimit/distributed/RedisTokenBucketRateLimiter.java)、02-G [`RedisSlidingWindowRateLimiter`](../src/main/java/com/backend/essentials/ratelimit/distributed/RedisSlidingWindowRateLimiter.java)，配套 [`KafkaSupport`](../src/main/java/com/backend/essentials/kafka/KafkaSupport.java) 与 [`KafkaRateLimitEventPublisher`](../src/main/java/com/backend/essentials/ratelimit/distributed/KafkaRateLimitEventPublisher.java)。
+> 分布式限流实战：02-F [`RedisTokenBucketRateLimiter`](../src/main/java/com/backend/essentials/ratelimit/distributed/RedisTokenBucketRateLimiter.java) 已完成（5/5 通过，Lua + `RScript` 原子操作 + Redis TIME）；02-G [`RedisSlidingWindowRateLimiter`](../src/main/java/com/backend/essentials/ratelimit/distributed/RedisSlidingWindowRateLimiter.java) 仍为 TODO；配套 [`KafkaSupport`](../src/main/java/com/backend/essentials/kafka/KafkaSupport.java) 与 [`KafkaRateLimitEventPublisher`](../src/main/java/com/backend/essentials/ratelimit/distributed/KafkaRateLimitEventPublisher.java)。
 
 - 固定窗口的临界突刺问题是什么？滑动窗口日志如何消除？代价是什么？
 - 滑动窗口为什么淘汰 `<= now - window` 的时间戳？多许可申请失败能不能扣部分额度？
@@ -112,7 +112,7 @@
 | 02-C 令牌桶 | 已完成（CAS 自旋） | 是（2/2 + 参数校验已修） | 是 | 待自测 | 已补 `permits <= 0` 抛 IAE | 待二刷 |
 | 02-D 漏桶（水位版） | 已完成（不可变快照） | 是（2/2 + 校验） | 是 | 待自测 | 可补 | 待二刷 |
 | 02-E 滑动窗口计数 | 已完成（两格计数 + 同步） | 是（2/2 + 校验） | 是 | 待自测 | 已补并发原子性 | 待二刷 |
-| 02-F 分布式令牌桶（Redis） | 待手撕（TODO 骨架已就绪） | | | | | |
+| 02-F 分布式令牌桶（Redis） | 已完成（5/5 通过） | 是（Lua 脚本三处修正后验收全绿） | 是 | 待自测 | 已补 Lua 原子扣减 | 待二刷 |
 | 02-G 分布式滑动窗口（Redis） | 待手撕（TODO 骨架已就绪） | | | | | |
 | 03 线程池 | | | | | | |
 | 04 LRU | | | | | | |

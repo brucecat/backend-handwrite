@@ -15,9 +15,9 @@
 - 基础算法只用 JDK 21 标准库 + JUnit；分布式限流扩展额外引入 Redisson 与 kafka-clients
 - 每条测试都是“可运行规格”：不用问别人自己写得对不对，`mvn test` 会告诉你
 
-> **当前状态**：`mvn -q -DskipTests test-compile` 通过；`mvn test` 当前 68 项中 **17 通过、9 失败、42 错误**，51 项失败/错误全部来自 9 个仍为 `TODO` 的类（原有 7 个 + 新增分布式限流 2 个）；**一致性哈希 6/6、限流器 11/11 已通过**。
+> **当前状态**：`mvn -q -DskipTests test-compile` 通过；`mvn test` 当前 68 项中 **22 通过、8 失败、38 错误**，46 项失败/错误全部来自 8 个仍为 `TODO` 的类（原有 7 个 + 新增分布式限流 02-G）；**一致性哈希 6/6、本地限流器 11/11、Redis 令牌桶 5/5 已通过**。
 >
-> **实现进度**：题目 01 一致性哈希已完成，`ConsistentHashTest` 6/6 通过；限流器 5 个本地实现类已完成，`RateLimiterTest` **11/11 通过**（见下方「限流器做题判定与修复记录」）；**分布式限流扩展（02-F / 02-G）已新增 TODO 题型**（`RedisTokenBucketRateLimiter`、`RedisSlidingWindowRateLimiter`）与 `KafkaSupport` 基础设施；其余 9 个类仍保持 `TODO`。同包下另有 4 个**学习 Demo / 诊断工具**（见下方「扩展实现」章节），均通过 Maven 编译并实测验证。
+> **实现进度**：题目 01 一致性哈希已完成，`ConsistentHashTest` 6/6 通过；限流器 5 个本地实现类已完成，`RateLimiterTest` **11/11 通过**（见下方「限流器做题判定与修复记录」）；分布式限流 02-F `RedisTokenBucketRateLimiter` 已完成（Lua 原子脚本 + Redis TIME），`RedisTokenBucketRateLimiterTest` **5/5 通过**；02-G `RedisSlidingWindowRateLimiter` 及原有 7 个类仍为 `TODO`。同包下另有 4 个**学习 Demo / 诊断工具**（见下方「扩展实现」章节），均通过 Maven 编译并实测验证。
 
 ## 题目清单
 
@@ -29,7 +29,7 @@
 | 02-C | 限流器 · 令牌桶 | [`TokenBucketRateLimiter`](src/main/java/com/backend/essentials/ratelimit/TokenBucketRateLimiter.java) | ★★★ | 同上 | [x] |
 | 02-D | 限流器 · 漏桶（水位版） | [`LeakyBucketRateLimiter`](src/main/java/com/backend/essentials/ratelimit/LeakyBucketRateLimiter.java) | ★★ | 同上 | [x] |
 | 02-E | 限流器 · 滑动窗口计数 | [`SlidingWindowCounterRateLimiter`](src/main/java/com/backend/essentials/ratelimit/SlidingWindowCounterRateLimiter.java) | ★★★ | 同上 | [x] |
-| 02-F | 分布式限流 · Redis 令牌桶 | [`RedisTokenBucketRateLimiter`](src/main/java/com/backend/essentials/ratelimit/distributed/RedisTokenBucketRateLimiter.java) | ★★★ | [`RedisTokenBucketRateLimiterTest`](src/test/java/com/backend/essentials/ratelimit/distributed/RedisTokenBucketRateLimiterTest.java) | [ ] |
+| 02-F | 分布式限流 · Redis 令牌桶 | [`RedisTokenBucketRateLimiter`](src/main/java/com/backend/essentials/ratelimit/distributed/RedisTokenBucketRateLimiter.java) | ★★★ | [`RedisTokenBucketRateLimiterTest`](src/test/java/com/backend/essentials/ratelimit/distributed/RedisTokenBucketRateLimiterTest.java) | [x] |
 | 02-G | 分布式限流 · Redis 滑动窗口 | [`RedisSlidingWindowRateLimiter`](src/main/java/com/backend/essentials/ratelimit/distributed/RedisSlidingWindowRateLimiter.java) | ★★★★ | [`RedisSlidingWindowRateLimiterTest`](src/test/java/com/backend/essentials/ratelimit/distributed/RedisSlidingWindowRateLimiterTest.java) | [ ] |
 | 03 | 自研有界线程池 | [`SimpleThreadPool`](src/main/java/com/backend/essentials/pool/SimpleThreadPool.java)、[`RejectedExecutionHandler`](src/main/java/com/backend/essentials/pool/RejectedExecutionHandler.java) | ★★★★★ | [`SimpleThreadPoolTest`](src/test/java/com/backend/essentials/pool/SimpleThreadPoolTest.java) | [ ] |
 | 04 | LRU 缓存（O(1)） | [`LruCache`](src/main/java/com/backend/essentials/cache/LruCache.java) | ★★ | [`LruCacheTest`](src/test/java/com/backend/essentials/cache/LruCacheTest.java) | [ ] |
@@ -59,9 +59,9 @@
 
 - **新包**：`com.backend.essentials.ratelimit.distributed` 放分布式限流题、事件与 Kafka 旁路；`com.backend.essentials.kafka` 放 Kafka 工具；Redis 复用现有 [`RedisSupport`](src/main/java/com/backend/essentials/redis/RedisSupport.java)。
 - **同机部署**：Redis `111.228.10.93:6379/15`、Kafka `111.228.10.93:9092`；均可通过环境变量覆盖，代码中不保存凭据。
-- **两道 TODO 题型**（实现留给你手撕，验收测试已备好）：
-  - **02-F** [`RedisTokenBucketRateLimiter`](src/main/java/com/backend/essentials/ratelimit/distributed/RedisTokenBucketRateLimiter.java)：多实例共享的 Redis 令牌桶；容量、补充间隔、余数时间保留、多许可全有或全无；必须用 Redis 端原子操作 + Redis TIME。
-  - **02-G** [`RedisSlidingWindowRateLimiter`](src/main/java/com/backend/essentials/ratelimit/distributed/RedisSlidingWindowRateLimiter.java)：Redis 滑动窗口日志精确版（ZSET / Lua）；范围 `(now - window, now]`；多许可全有或全无；必须用 Redis 端原子操作 + Redis TIME。
+- **两道分布式题型**：
+  - **02-F** [`RedisTokenBucketRateLimiter`](src/main/java/com/backend/essentials/ratelimit/distributed/RedisTokenBucketRateLimiter.java)：**已完成**（`RedisTokenBucketRateLimiterTest` 5/5 通过）；多实例共享的 Redis 令牌桶；容量、补充间隔、余数时间保留、多许可全有或全无；Redis 端 Lua + `RScript` 原子操作 + Redis TIME。
+  - **02-G** [`RedisSlidingWindowRateLimiter`](src/main/java/com/backend/essentials/ratelimit/distributed/RedisSlidingWindowRateLimiter.java)：**TODO**；Redis 滑动窗口日志精确版（ZSET / Lua）；范围 `(now - window, now]`；多许可全有或全无；必须用 Redis 端原子操作 + Redis TIME。
 - **Kafka 工具与旁路**：
   - [`KafkaSupport`](src/main/java/com/backend/essentials/kafka/KafkaSupport.java)：Producer / Admin 单例、Consumer 工厂、`send` / `sendAsync` / `poll` / `ensureTopic` / `deleteTopic` / `listTopics` / `ping` / `shutdown`；环境变量 `KAFKA_BOOTSTRAP_SERVERS`、`KAFKA_CLIENT_ID`、`KAFKA_GROUP_ID` 等。
   - [`KafkaSupportDemo`](src/main/java/com/backend/essentials/kafka/KafkaSupportDemo.java)：建 topic → 发送 → 消费 → 清理的冒烟 Demo。
@@ -85,7 +85,7 @@
   java -cp target/classes com.backend.essentials.kafka.KafkaSupportDemo
   mvn test -Dtest="RedisTokenBucketRateLimiterTest,RedisSlidingWindowRateLimiterTest"
   ```
-  两个分布式测试类共 **11 条**（02-F 5 条 + 02-G 6 条），连接 `RedisSupport` 配置的 Redis（不可达时按 JUnit Assumption 跳过）；当前因 TODO 全红是预期基线。详见 [场景 07 · Redis 分布式限流](docs/scenarios/ratelimit/07-redis-distributed.md) 与 [`distributed` 包说明](src/main/java/com/backend/essentials/ratelimit/distributed/package-info.java)。
+  两个分布式测试类共 **11 条**（02-F 5 条 + 02-G 6 条），连接 `RedisSupport` 配置的 Redis（不可达时按 JUnit Assumption 跳过）；当前 02-F 5/5 通过，02-G 6 条因 TODO 全红是预期基线。详见 [场景 07 · Redis 分布式限流](docs/scenarios/ratelimit/07-redis-distributed.md) 与 [`distributed` 包说明](src/main/java/com/backend/essentials/ratelimit/distributed/package-info.java)。
 
 ### 扩展实现（专题 01 延伸实战）
 
@@ -430,8 +430,8 @@ mvn test
 
 ## 状态说明与后续
 
-- 当前仓库是**练习进行中状态**：题目 01 一致性哈希已完成（6/6）；限流器 5 个本地类已完成（`RateLimiterTest` **11/11 通过**）；分布式限流扩展 02-F / 02-G 与 `KafkaSupport` 工具已就绪，但 02-F / 02-G 仍为 `TODO`；其余 7 个类也仍为 `TODO`。
-- 68 条测试中 **17 条通过**、51 条仍因未实现而失败/错误（9 失败 + 42 错误，全部来自 9 个 `TODO` 类）。全部 68 条通过后，可把 README 顶部状态改成 `全部手撕完成`，并保留你的实现提交。
+- 当前仓库是**练习进行中状态**：题目 01 一致性哈希已完成（6/6）；限流器 5 个本地类已完成（`RateLimiterTest` **11/11 通过**）；分布式限流 02-F `RedisTokenBucketRateLimiter` 已完成（`RedisTokenBucketRateLimiterTest` **5/5 通过**）；02-G 与其余 7 个类仍为 `TODO`，`KafkaSupport` 工具已就绪。
+- 68 条测试中 **22 条通过**、46 条仍因未实现而失败/错误（8 失败 + 38 错误，全部来自 8 个 `TODO` 类）。全部 68 条通过后，可把 README 顶部状态改成 `全部手撕完成`，并保留你的实现提交。
 - 如果需要继续练并发进阶题（读写锁、ReentrantLock、线程交替打印、Future/CompletableFuture、简易 RPC 等），可以新建 issue 或在 README 清单里追加专题后再写契约和测试。
 
 ## 练习文档
