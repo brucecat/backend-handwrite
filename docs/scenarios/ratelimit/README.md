@@ -43,6 +43,10 @@
 
 ![02-G 分布式滑动窗口流程图与 ZSET 示意图](../../diagrams/ratelimit/rl-08-redis-sliding-window.svg)
 
+![02-G 滑动窗口 ZSET 账本原理图](../../diagrams/ratelimit/rl-08-redis-sliding-window-principle.svg)
+
+![02-G Redis 滑动窗口完整执行流程图](../../diagrams/ratelimit/rl-08-redis-sliding-window-flow.svg)
+
 ### 做题判定与修复记录（2026-12-25）
 
 `mvn -q test -Dtest=RateLimiterTest`：**11 项运行，11 通过，0 失败，0 错误**（连续运行 10 次均通过）。

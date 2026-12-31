@@ -9,15 +9,15 @@
 
 `后端常考` 把后端面试里最常被要求手写的组件拆成独立专题：
 
-- **9 大专题、15 个实现类、3 个接口、68 条 JUnit 5 验收测试**（已完成 6 个类：一致性哈希 + 限流器 5 个；9 个类仍为 `TODO` 待手撕，含新增分布式限流 2 个）
+- **9 大专题、15 个实现类、3 个接口、68 条 JUnit 5 验收测试**（已完成 7 个类：一致性哈希 + 限流器 5 个 + 分布式限流 2 个；8 个类仍为 `TODO` 待手撕）
 - 未实现的类保留 `TODO` 和 `UnsupportedOperationException`，**不提供参考实现**
 - 每个专题都有明确的行为契约（Javadoc + 测试），你可以据此自己设计数据结构、并发控制与边界处理
 - 基础算法只用 JDK 21 标准库 + JUnit；分布式限流扩展额外引入 Redisson 与 kafka-clients
 - 每条测试都是“可运行规格”：不用问别人自己写得对不对，`mvn test` 会告诉你
 
-> **当前状态**：`mvn -q -DskipTests test-compile` 通过；`mvn test` 当前 68 项中 **22 通过、8 失败、38 错误**，46 项失败/错误全部来自 8 个仍为 `TODO` 的类（原有 7 个 + 新增分布式限流 02-G）；**一致性哈希 6/6、本地限流器 11/11、Redis 令牌桶 5/5 已通过**。
+> **当前状态**：`mvn -q -DskipTests test-compile` 通过；`mvn test` 当前 68 项中 **28 通过、7 失败、33 错误**，40 项失败/错误全部来自 7 个仍为 `TODO` 的类；**一致性哈希 6/6、本地限流器 11/11、Redis 令牌桶 5/5、Redis 滑动窗口 6/6 已通过**。
 >
-> **实现进度**：题目 01 一致性哈希已完成，`ConsistentHashTest` 6/6 通过；限流器 5 个本地实现类已完成，`RateLimiterTest` **11/11 通过**（见下方「限流器做题判定与修复记录」）；分布式限流 02-F `RedisTokenBucketRateLimiter` 已完成（Lua 原子脚本 + Redis TIME），`RedisTokenBucketRateLimiterTest` **5/5 通过**；02-G `RedisSlidingWindowRateLimiter` 及原有 7 个类仍为 `TODO`。同包下另有 4 个**学习 Demo / 诊断工具**（见下方「扩展实现」章节），均通过 Maven 编译并实测验证。
+> **实现进度**：题目 01 一致性哈希已完成，`ConsistentHashTest` 6/6 通过；限流器 5 个本地实现类已完成，`RateLimiterTest` **11/11 通过**（见下方「限流器做题判定与修复记录」）；分布式限流 02-F `RedisTokenBucketRateLimiter` 已完成（Lua 原子脚本 + Redis TIME），`RedisTokenBucketRateLimiterTest` **5/5 通过**；02-G `RedisSlidingWindowRateLimiter` 已完成（ZSET 滑动窗口日志 + Lua 原子脚本 + Redis TIME），`RedisSlidingWindowRateLimiterTest` **6/6 通过**；原有 7 个类仍为 `TODO`。同包下另有 4 个**学习 Demo / 诊断工具**（见下方「扩展实现」章节），均通过 Maven 编译并实测验证。
 
 ## 题目清单
 
@@ -30,7 +30,7 @@
 | 02-D | 限流器 · 漏桶（水位版） | [`LeakyBucketRateLimiter`](src/main/java/com/backend/essentials/ratelimit/LeakyBucketRateLimiter.java) | ★★ | 同上 | [x] |
 | 02-E | 限流器 · 滑动窗口计数 | [`SlidingWindowCounterRateLimiter`](src/main/java/com/backend/essentials/ratelimit/SlidingWindowCounterRateLimiter.java) | ★★★ | 同上 | [x] |
 | 02-F | 分布式限流 · Redis 令牌桶 | [`RedisTokenBucketRateLimiter`](src/main/java/com/backend/essentials/ratelimit/distributed/RedisTokenBucketRateLimiter.java) | ★★★ | [`RedisTokenBucketRateLimiterTest`](src/test/java/com/backend/essentials/ratelimit/distributed/RedisTokenBucketRateLimiterTest.java) | [x] |
-| 02-G | 分布式限流 · Redis 滑动窗口 | [`RedisSlidingWindowRateLimiter`](src/main/java/com/backend/essentials/ratelimit/distributed/RedisSlidingWindowRateLimiter.java) | ★★★★ | [`RedisSlidingWindowRateLimiterTest`](src/test/java/com/backend/essentials/ratelimit/distributed/RedisSlidingWindowRateLimiterTest.java) | [ ] |
+| 02-G | 分布式限流 · Redis 滑动窗口 | [`RedisSlidingWindowRateLimiter`](src/main/java/com/backend/essentials/ratelimit/distributed/RedisSlidingWindowRateLimiter.java) | ★★★★ | [`RedisSlidingWindowRateLimiterTest`](src/test/java/com/backend/essentials/ratelimit/distributed/RedisSlidingWindowRateLimiterTest.java) | [x] |
 | 03 | 自研有界线程池 | [`SimpleThreadPool`](src/main/java/com/backend/essentials/pool/SimpleThreadPool.java)、[`RejectedExecutionHandler`](src/main/java/com/backend/essentials/pool/RejectedExecutionHandler.java) | ★★★★★ | [`SimpleThreadPoolTest`](src/test/java/com/backend/essentials/pool/SimpleThreadPoolTest.java) | [ ] |
 | 04 | LRU 缓存（O(1)） | [`LruCache`](src/main/java/com/backend/essentials/cache/LruCache.java) | ★★ | [`LruCacheTest`](src/test/java/com/backend/essentials/cache/LruCacheTest.java) | [ ] |
 | 05 | LFU 缓存（O(1)） | [`LfuCache`](src/main/java/com/backend/essentials/cache/LfuCache.java) | ★★★★ | [`LfuCacheTest`](src/test/java/com/backend/essentials/cache/LfuCacheTest.java) | [ ] |
@@ -61,7 +61,7 @@
 - **同机部署**：Redis `111.228.10.93:6379/15`、Kafka `111.228.10.93:9092`；均可通过环境变量覆盖，代码中不保存凭据。
 - **两道分布式题型**：
   - **02-F** [`RedisTokenBucketRateLimiter`](src/main/java/com/backend/essentials/ratelimit/distributed/RedisTokenBucketRateLimiter.java)：**已完成**（`RedisTokenBucketRateLimiterTest` 5/5 通过）；多实例共享的 Redis 令牌桶；容量、补充间隔、余数时间保留、多许可全有或全无；Redis 端 Lua + `RScript` 原子操作 + Redis TIME。
-  - **02-G** [`RedisSlidingWindowRateLimiter`](src/main/java/com/backend/essentials/ratelimit/distributed/RedisSlidingWindowRateLimiter.java)：**TODO**；Redis 滑动窗口日志精确版（ZSET / Lua）；范围 `(now - window, now]`；多许可全有或全无；必须用 Redis 端原子操作 + Redis TIME。
+  - **02-G** [`RedisSlidingWindowRateLimiter`](src/main/java/com/backend/essentials/ratelimit/distributed/RedisSlidingWindowRateLimiter.java)：**已完成**（`RedisSlidingWindowRateLimiterTest` 6/6 通过）；Redis 滑动窗口日志精确版（ZSET / Lua）；范围 `(now - window, now]`；多许可全有或全无；Redis 端 Lua + `RScript` 原子操作 + Redis TIME，member 用 `UUID:序号` 保证唯一。
 - **Kafka 工具与旁路**：
   - [`KafkaSupport`](src/main/java/com/backend/essentials/kafka/KafkaSupport.java)：Producer / Admin 单例、Consumer 工厂、`send` / `sendAsync` / `poll` / `ensureTopic` / `deleteTopic` / `listTopics` / `ping` / `shutdown`；环境变量 `KAFKA_BOOTSTRAP_SERVERS`、`KAFKA_CLIENT_ID`、`KAFKA_GROUP_ID` 等。
   - [`KafkaSupportDemo`](src/main/java/com/backend/essentials/kafka/KafkaSupportDemo.java)：建 topic → 发送 → 消费 → 清理的冒烟 Demo。
@@ -85,13 +85,23 @@
   <a href="docs/diagrams/ratelimit/rl-08-redis-sliding-window.svg"><img src="docs/diagrams/ratelimit/rl-08-redis-sliding-window.svg" alt="02-G 分布式滑动窗口流程图与 ZSET 示意图" width="860"></a>
 </p>
 
+**02-G ZSET 账本原理与代码执行流程图**（左开右闭窗口 + Java 校验 → Redis Lua 原子区）：
+
+<p align="center">
+  <a href="docs/diagrams/ratelimit/rl-08-redis-sliding-window-principle.svg"><img src="docs/diagrams/ratelimit/rl-08-redis-sliding-window-principle.svg" alt="02-G 滑动窗口 ZSET 账本原理图" width="860"></a>
+</p>
+
+<p align="center">
+  <a href="docs/diagrams/ratelimit/rl-08-redis-sliding-window-flow.svg"><img src="docs/diagrams/ratelimit/rl-08-redis-sliding-window-flow.svg" alt="02-G Redis 滑动窗口完整执行流程图" width="860"></a>
+</p>
+
 - **运行与验收**：
   ```bash
   mvn -q -DskipTests test-compile
   java -cp target/classes com.backend.essentials.kafka.KafkaSupportDemo
   mvn test -Dtest="RedisTokenBucketRateLimiterTest,RedisSlidingWindowRateLimiterTest"
   ```
-  两个分布式测试类共 **11 条**（02-F 5 条 + 02-G 6 条），连接 `RedisSupport` 配置的 Redis（不可达时按 JUnit Assumption 跳过）；当前 02-F 5/5 通过，02-G 6 条因 TODO 全红是预期基线。详见 [场景 07 · Redis 分布式限流](docs/scenarios/ratelimit/07-redis-distributed.md) 与 [`distributed` 包说明](src/main/java/com/backend/essentials/ratelimit/distributed/package-info.java)。
+  两个分布式测试类共 **11 条**（02-F 5 条 + 02-G 6 条），连接 `RedisSupport` 配置的 Redis（不可达时按 JUnit Assumption 跳过）；当前 **11/11 全部通过**。详见 [场景 07 · Redis 分布式限流](docs/scenarios/ratelimit/07-redis-distributed.md) 与 [`distributed` 包说明](src/main/java/com/backend/essentials/ratelimit/distributed/package-info.java)。
 
 ### 扩展实现（专题 01 延伸实战）
 
@@ -311,7 +321,7 @@ mvn test
     ├── main/java/com/backend/essentials/
     │   ├── consistenthash/         # 01 一致性哈希
     │   ├── ratelimit/              # 02 固定窗口 / 滑动窗口日志 / 滑动窗口计数 / 漏桶 / 令牌桶
-    │   │   └── distributed/        # 02-F / 02-G 分布式限流 TODO 题型 + Kafka 事件旁路
+    │   │   └── distributed/        # 02-F / 02-G 分布式限流题型 + Kafka 事件旁路
     │   ├── redis/                  # Redis / Redisson 连接与 key 工具（不含算法实现）
     │   ├── kafka/                  # KafkaSupport 工具与 KafkaSupportDemo
     │   ├── pool/                   # 03 自研线程池
@@ -436,8 +446,8 @@ mvn test
 
 ## 状态说明与后续
 
-- 当前仓库是**练习进行中状态**：题目 01 一致性哈希已完成（6/6）；限流器 5 个本地类已完成（`RateLimiterTest` **11/11 通过**）；分布式限流 02-F `RedisTokenBucketRateLimiter` 已完成（`RedisTokenBucketRateLimiterTest` **5/5 通过**）；02-G 与其余 7 个类仍为 `TODO`，`KafkaSupport` 工具已就绪。
-- 68 条测试中 **22 条通过**、46 条仍因未实现而失败/错误（8 失败 + 38 错误，全部来自 8 个 `TODO` 类）。全部 68 条通过后，可把 README 顶部状态改成 `全部手撕完成`，并保留你的实现提交。
+- 当前仓库是**练习进行中状态**：题目 01 一致性哈希已完成（6/6）；限流器 5 个本地类已完成（`RateLimiterTest` **11/11 通过**）；分布式限流 02-F `RedisTokenBucketRateLimiter` 已完成（**5/5 通过**）、02-G `RedisSlidingWindowRateLimiter` 已完成（**6/6 通过**）；其余 7 个类仍为 `TODO`，`KafkaSupport` 工具已就绪。
+- 68 条测试中 **28 条通过**、40 条仍因未实现而失败/错误（7 失败 + 33 错误，全部来自 7 个 `TODO` 类）。全部 68 条通过后，可把 README 顶部状态改成 `全部手撕完成`，并保留你的实现提交。
 - 如果需要继续练并发进阶题（读写锁、ReentrantLock、线程交替打印、Future/CompletableFuture、简易 RPC 等），可以新建 issue 或在 README 清单里追加专题后再写契约和测试。
 
 ## 练习文档

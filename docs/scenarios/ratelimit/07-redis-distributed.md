@@ -194,6 +194,12 @@ Redis 不可用、超时或脚本报错时，必须显式选择策略：
 
 ![02-G 分布式滑动窗口流程图与 ZSET 示意图](../../diagrams/ratelimit/rl-08-redis-sliding-window.svg)
 
+**02-G ZSET 账本原理与代码执行流程图**（左开右闭窗口 + Java 校验 → Redis Lua 原子区）：
+
+![02-G 滑动窗口 ZSET 账本原理图](../../diagrams/ratelimit/rl-08-redis-sliding-window-principle.svg)
+
+![02-G Redis 滑动窗口完整执行流程图](../../diagrams/ratelimit/rl-08-redis-sliding-window-flow.svg)
+
 **手撕步骤建议**：
 
 1. 先看 `RedisTokenBucketRateLimiter` 的 Javadoc 契约，写 Lua 脚本完成「取 Redis TIME → 补令牌并保留余数 → 判断 → 扣减/写回」，用 `RedisSupport.execute(client -> client.getScript().eval(...))` 执行；
